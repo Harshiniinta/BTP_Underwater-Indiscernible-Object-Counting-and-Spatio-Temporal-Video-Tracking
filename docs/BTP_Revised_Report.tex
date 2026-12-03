@@ -3,6 +3,7 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,microtype,amsmath,graphicx,booktabs,tabularx,array,xcolor,caption,fancyhdr,titlesec}
 \usepackage{tcolorbox}
+\usepackage[hyphens]{url}
 \usepackage[colorlinks=true,allcolors=blue!45!black]{hyperref}
 \definecolor{navy}{HTML}{173D6B}
 \definecolor{sectionblue}{HTML}{2467AD}
@@ -46,7 +47,8 @@
 \quad $\cdot$ \quad \textit{Supervisor:} \textbf{Dr. Clint Pazhayidam George}\\
 \textit{Mentor:} \textbf{Suyash Shirodkar}\par}\vspace{2pt}
 {\small Department of Computer Science and Engineering, Indian Institute of Technology Goa
-\quad $\cdot$ \quad November 2026\par}
+\quad $\cdot$ \quad November 2026\par}\vspace{2pt}
+{\scriptsize\textbf{Code \& Demos:} \href{https://github.com/IntaHarshini/BTP_Underwater-IIndiscernible-Object-Counting-and-Spatio-Temporal-Video-Tracking}{\nolinkurl{github.com/IntaHarshini/BTP_Underwater-IIndiscernible-Object-Counting-and-Spatio-Temporal-Video-Tracking}}\par}
 \end{minipage}
 \end{center}
 \vspace{-3pt}
@@ -312,7 +314,7 @@ Additional reef clips & IOCfish5K sample 5373, Clear Reef, and Red Sea Dahab are
 \end{minipage}\par\smallskip
 
 \subsection{Code and outputs}
-The public implementation is available at \href{https://github.com/IntaHarshini/BTP_Underwater-IIndiscernible-Object-Counting-and-Spatio-Temporal-Video-Tracking}{the project GitHub repository}. The repository contains the scripts used to reproduce processing and evaluation, but it does not include restricted NIOT imagery or annotations. In the project tree, \path{src/data_prep} builds training maps; \path{src/core} contains restoration, FCNet, and peak extraction; \path{stage4_tracker.py} and \path{cvpr_trackers.py} link points across frames; and \path{eval_and_compare_iocfish5k.py} scores the test split. Saved metrics and rendered figures are in \path{results}; raw videos and private data are excluded.
+The public implementation is available at \href{https://github.com/IntaHarshini/BTP_Underwater-IIndiscernible-Object-Counting-and-Spatio-Temporal-Video-Tracking}{\nolinkurl{github.com/IntaHarshini/BTP_Underwater-IIndiscernible-Object-Counting-and-Spatio-Temporal-Video-Tracking}}. The repository contains the scripts used to reproduce processing and evaluation, but it does not include restricted NIOT imagery or annotations. In the project tree, \path{src/data_prep} builds training maps; \path{src/core} contains restoration, FCNet, and peak extraction; \path{stage4_tracker.py} and \path{cvpr_trackers.py} link points across frames; and \path{eval_and_compare_iocfish5k.py} scores the test split. Saved metrics and rendered figures are in \path{results}; raw videos and private data are excluded.
 
 \section{Video demonstrations}
 The tracking demonstrations in Figure~\ref{fig:trackingdemos} show fish centres, trails, and faint-peak recoveries. The left panel is the IOCfish5K ByteTrack overlay; the right panel compares point and box-style associations on YouTubeFish-35 sequence 022. On that sequence, each point tracker returned 27 IDs. The box ablation returned 37 IDs and five tracks shorter than 10 frames, versus one short track with point-space OA-SORT.
