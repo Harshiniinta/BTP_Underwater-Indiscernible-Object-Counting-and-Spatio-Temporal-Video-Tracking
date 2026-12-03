@@ -1,0 +1,145 @@
+{
+  "num_clips": 12,
+  "total_gt_unique": 396,
+  "total_pred_unique": 601,
+  "total_naive_sum": 6684,
+  "overall_cce_proposed": 0.5177,
+  "overall_cce_naive": 15.8788,
+  "naive_overcount_ratio": 16.88,
+  "total_byte_recoveries": 1657,
+  "total_idsw": 1741,
+  "clips": [
+    {
+      "clip_name": "combined_seq0",
+      "num_frames": 465,
+      "gt_unique": 209,
+      "pred_unique": 188,
+      "naive_sum": 2218,
+      "overcount_factor": 10.6,
+      "cce_proposed": 0.100,
+      "cce_naive": 9.61,
+      "byte_recoveries": 707
+    },
+    {
+      "clip_name": "niot_0_Amphiprion_ocellaris_seq97",
+      "num_frames": 21,
+      "gt_unique": 3,
+      "pred_unique": 2,
+      "naive_sum": 34,
+      "overcount_factor": 11.3,
+      "cce_proposed": 0.333,
+      "cce_naive": 10.33,
+      "byte_recoveries": 1
+    },
+    {
+      "clip_name": "niot_2_Centropyge_eibli_seq19",
+      "num_frames": 13,
+      "gt_unique": 1,
+      "pred_unique": 52,
+      "naive_sum": 474,
+      "overcount_factor": 474.0,
+      "cce_proposed": 51.0,
+      "cce_naive": 473.0,
+      "byte_recoveries": 57
+    },
+    {
+      "clip_name": "niot_3_Chromis_margaritifer_seq67",
+      "num_frames": 12,
+      "gt_unique": 1,
+      "pred_unique": 3,
+      "naive_sum": 32,
+      "overcount_factor": 32.0,
+      "cce_proposed": 2.0,
+      "cce_naive": 31.0,
+      "byte_recoveries": 12
+    },
+    {
+      "clip_name": "niot_3_Chromis_margaritifer_seq194",
+      "num_frames": 42,
+      "gt_unique": 23,
+      "pred_unique": 26,
+      "naive_sum": 280,
+      "overcount_factor": 12.2,
+      "cce_proposed": 0.130,
+      "cce_naive": 11.17,
+      "byte_recoveries": 83
+    },
+    {
+      "clip_name": "niot_4_Chrysiptera_parasema_seq2",
+      "num_frames": 46,
+      "gt_unique": 55,
+      "pred_unique": 106,
+      "naive_sum": 1187,
+      "overcount_factor": 21.6,
+      "cce_proposed": 0.927,
+      "cce_naive": 20.58,
+      "byte_recoveries": 259
+    },
+    {
+      "clip_name": "niot_4_Chrysiptera_parasema_seq194",
+      "num_frames": 16,
+      "gt_unique": 4,
+      "pred_unique": 18,
+      "naive_sum": 161,
+      "overcount_factor": 40.2,
+      "cce_proposed": 3.50,
+      "cce_naive": 39.25,
+      "byte_recoveries": 44
+    },
+    {
+      "clip_name": "niot_5_Chrysiptera_talboti_seq38",
+      "num_frames": 21,
+      "gt_unique": 2,
+      "pred_unique": 24,
+      "naive_sum": 205,
+      "overcount_factor": 102.5,
+      "cce_proposed": 11.0,
+      "cce_naive": 101.5,
+      "byte_recoveries": 54
+    },
+    {
+      "clip_name": "niot_5_Chrysiptera_talboti_seq186",
+      "num_frames": 32,
+      "gt_unique": 3,
+      "pred_unique": 11,
+      "naive_sum": 140,
+      "overcount_factor": 46.7,
+      "cce_proposed": 2.667,
+      "cce_naive": 45.67,
+      "byte_recoveries": 23
+    },
+    {
+      "clip_name": "niot_5_Chrysiptera_talboti_seq373",
+      "num_frames": 57,
+      "gt_unique": 4,
+      "pred_unique": 7,
+      "naive_sum": 144,
+      "overcount_factor": 36.0,
+      "cce_proposed": 0.750,
+      "cce_naive": 35.0,
+      "byte_recoveries": 14
+    },
+    {
+      "clip_name": "niot_7_Heniochus_acuminatus_seq6",
+      "num_frames": 13,
+      "gt_unique": 1,
+      "pred_unique": 42,
+      "naive_sum": 412,
+      "overcount_factor": 412.0,
+      "cce_proposed": 41.0,
+      "cce_naive": 411.0,
+      "byte_recoveries": 79
+    },
+    {
+      "clip_name": "niot_9_Pomacentrus_pavo_seq0",
+      "num_frames": 63,
+      "gt_unique": 90,
+      "pred_unique": 122,
+      "naive_sum": 1397,
+      "overcount_factor": 15.5,
+      "cce_proposed": 0.356,
+      "cce_naive": 14.52,
+      "byte_recoveries": 324
+    }
+  ]
+}

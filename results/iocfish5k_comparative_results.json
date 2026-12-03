@@ -1,0 +1,40 @@
+{
+  "dataset": "IOCfish5K Official Test Set (2000 images)",
+  "gaussian": {
+    "MAE": 25.577,
+    "RMSE": 56.422,
+    "NAE": 0.2143,
+    "FPS": 336.4,
+    "latency_ms": 2.97
+  },
+  "fidtm": {
+    "MAE": 43.066,
+    "RMSE": 117.39,
+    "NAE": 0.3609,
+    "FPS": 414.5,
+    "latency_ms": 2.41,
+    "Localization_F1": 0.5586,
+    "Localization_Precision": 0.6471,
+    "Localization_Recall": 0.523
+  },
+  "density_breakdown": {
+    "low": {
+      "count_samples": 734,
+      "avg_gt": 10.27,
+      "gaussian_MAE": 11.751,
+      "fidtm_MAE": 4.595
+    },
+    "medium": {
+      "count_samples": 563,
+      "avg_gt": 60.56,
+      "gaussian_MAE": 13.148,
+      "fidtm_MAE": 13.274
+    },
+    "high": {
+      "count_samples": 703,
+      "avg_gt": 280.24,
+      "gaussian_MAE": 49.965,
+      "fidtm_MAE": 107.091
+    }
+  }
+}

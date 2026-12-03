@@ -1,0 +1,24 @@
+{
+  "label": "5373.jpg / 2936.jpg | v-id18",
+  "frames": 240,
+  "fps": 30.0,
+  "ByteTrack_unique": 62,
+  "OC_SORT": {
+    "total_unique_ids": 21,
+    "mean_active": 14.2,
+    "max_active": 17,
+    "short_fragments_lt15f": 3,
+    "mean_track_len_frames": 162.3,
+    "oos_recoveries": 225,
+    "oao_compensations": 0
+  },
+  "OA_SORT": {
+    "total_unique_ids": 27,
+    "mean_active": 14.88,
+    "max_active": 17,
+    "short_fragments_lt15f": 4,
+    "mean_track_len_frames": 132.3,
+    "oos_recoveries": 204,
+    "oao_compensations": 439
+  }
+}

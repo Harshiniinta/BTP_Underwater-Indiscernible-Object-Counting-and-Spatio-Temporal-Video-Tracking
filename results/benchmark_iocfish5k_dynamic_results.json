@@ -1,0 +1,28 @@
+{
+  "source_video": "https://www.youtube.com/watch?v=bghZ2KHMjGI (05:05-05:13, IOCfish5K v-id18)",
+  "frames": 240,
+  "ByteTrack": {
+    "total_unique_ids": 306,
+    "min_active": 0,
+    "mean_active": 34.06,
+    "max_active": 43,
+    "short_fragments_lt10f": 105,
+    "mean_track_len_frames": 26.7
+  },
+  "OC_SORT": {
+    "total_unique_ids": 265,
+    "min_active": 0,
+    "mean_active": 23.19,
+    "max_active": 32,
+    "short_fragments_lt10f": 106,
+    "mean_track_len_frames": 21.0
+  },
+  "OA_SORT": {
+    "total_unique_ids": 276,
+    "min_active": 0,
+    "mean_active": 34.75,
+    "max_active": 45,
+    "short_fragments_lt10f": 90,
+    "mean_track_len_frames": 30.2
+  }
+}

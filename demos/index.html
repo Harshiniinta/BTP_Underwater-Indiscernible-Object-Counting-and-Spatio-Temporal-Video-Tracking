@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FCNet-FIDTM Point Tracking & Centroid-to-BBox Demos | IIT Goa BTP</title>
+  <style>
+    :root {
+      --primary: #175EAF;
+      --primary-dark: #0C3263;
+      --accent-cyan: #00bcd4;
+      --accent-green: #10b981;
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --card-border: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 24px;
+    }
+    .header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      border-radius: 12px;
+      padding: 22px 28px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .header h1 { font-size: 22px; font-weight: 700; color: #fff; letter-spacing: -0.4px; }
+    .header p { color: #cbd5e1; font-size: 13.5px; margin-top: 4px; }
+    .badge-pill {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #fff;
+    }
+    .tab-bar { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+    .tab-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: #cbd5e1;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { border-color: #60a5fa; color: #fff; }
+    .tab-btn.active { background: var(--primary); border-color: #60a5fa; color: #fff; }
+    .demo-panel { display: none; }
+    .demo-panel.active { display: grid; grid-template-columns: 1.85fr 1.15fr; gap: 22px; }
+    @media (max-width: 1080px) { .demo-panel.active { grid-template-columns: 1fr; } }
+    .video-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+    .video-wrapper { background: #000; width: 100%; border-bottom: 1px solid var(--card-border); }
+    video { width: 100%; height: auto; display: block; max-height: 540px; }
+    .video-controls-bar {
+      padding: 11px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #141e30;
+      font-size: 13px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .speed-btns { display: flex; gap: 6px; }
+    .speed-btn {
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #cbd5e1;
+      padding: 4px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .speed-btn:hover, .speed-btn.active { background: var(--primary); border-color: #60a5fa; color: #fff; }
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 14px; }
+    .kpi-box { background: #131c2e; border: 1px solid #2a3a52; border-radius: 8px; padding: 11px; text-align: center; }
+    .kpi-label { font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 600; }
+    .kpi-val { font-size: 19px; font-weight: 700; margin: 4px 0 2px 0; color: #fff; }
+    .kpi-sub { font-size: 11px; font-weight: 500; color: #cbd5e1; }
+    .text-green { color: var(--accent-green); }
+    .text-cyan { color: var(--accent-cyan); }
+    .explanation-panel { display: flex; flex-direction: column; gap: 14px; }
+    .card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 18px; }
+    .card-title { font-size: 14.5px; font-weight: 700; color: #fff; display: flex; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
+    .card-title span.badge { font-size: 11px; background: var(--primary); color: #fff; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+    .script-box {
+      background: rgba(23, 94, 175, 0.12);
+      border-left: 4px solid var(--primary);
+      padding: 12px 14px;
+      border-radius: 0 8px 8px 0;
+      font-size: 13px;
+      color: #e2e8f0;
+      line-height: 1.55;
+    }
+    .script-box strong { color: #60a5fa; }
+    table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 12.5px; }
+    th, td { padding: 7px 8px; text-align: left; border-bottom: 1px solid #2a3a52; }
+    th { color: #94a3b8; font-size: 11px; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>FCNet-FIDTM Point Tracking &amp; Centroid-to-BBox Benchmark Demos</h1>
+      <p>Strictly FCNet-FIDTM Centroid Pipeline (Zero Faster-RCNN / FishTrack23) • OC-SORT vs. OA-SORT</p>
+    </div>
+    <div class="badge-pill">IIT Goa BTP • YoutubeFish-35 &amp; IOCfish5K</div>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="showTab('tab-yf-track', this)">1. YoutubeFish-35 Test 022 (Entry / Exit OC vs OA)</button>
+    <button class="tab-btn" onclick="showTab('tab-yf-bbox', this)">2. Centroids vs. FIDTM-Derived BBoxes (Test 022)</button>
+    <button class="tab-btn" onclick="showTab('tab-ioc-dense', this)">3. IOCfish5K 5373 Dense School (Points Only)</button>
+  </div>
+
+  <!-- TAB 1: YoutubeFish-35 Seq 022 Entry/Exit -->
+  <div id="tab-yf-track" class="demo-panel active">
+    <div>
+      <div class="video-card">
+        <div class="video-wrapper">
+          <video id="vid-1" controls preload="metadata">
+            <source src="02_YoutubeFish35_Seq022_EntryExit_OC_vs_OA_SORT.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="video-controls-bar">
+          <span><strong>YoutubeFish-35 Test 022:</strong> Fixed reef, 150 frames @ 18 FPS (GT count 4–16 fish)</span>
+          <div class="speed-btns">
+            <button class="speed-btn" onclick="setSpeed('vid-1', 0.25, this)">0.25x</button>
+            <button class="speed-btn" onclick="setSpeed('vid-1', 0.5, this)">0.5x</button>
+            <button class="speed-btn active" onclick="setSpeed('vid-1', 1.0, this)">1.0x</button>
+          </div>
+        </div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-box"><div class="kpi-label">FCNet Test F1</div><div class="kpi-val text-green">0.722</div><div class="kpi-sub">Recall 83.9% | MAE 2.93</div></div>
+        <div class="kpi-box"><div class="kpi-label">OA Mean Track</div><div class="kpi-val text-green">60.3 fr</div><div class="kpi-sub">vs 58.1 fr (OC-SORT)</div></div>
+        <div class="kpi-box"><div class="kpi-label">Entry / Exit</div><div class="kpi-val text-cyan">46 / 36</div><div class="kpi-sub">Dynamic border spawn/drop</div></div>
+        <div class="kpi-box"><div class="kpi-label">Frag (&lt;10f)</div><div class="kpi-val text-cyan">0 – 1</div><div class="kpi-sub">27 stable Unique IDs</div></div>
+      </div>
+    </div>
+    <div class="explanation-panel">
+      <div class="card">
+        <div class="card-title"><span>Entry, Occlusion &amp; Frame Exit</span><span class="badge">Unseen Test Split</span></div>
+        <div class="script-box">
+          Evaluated on the held-out <strong>YoutubeFish-35 Test Seq 022</strong> (stationary reef camera where fish swim out from behind coral, cross, and exit frame borders).
+          <br><br>
+          Using strictly <strong>FCNet-FIDTM</strong> centroids (no box detector), tracks initialize cleanly on entry, bridge coral occlusions (<code>#1</code>, <code>#2</code>, <code>#12</code>), and terminate cleanly upon exiting edges.
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>Test Seq 022 Tracking Benchmark</span><span class="badge">150 Frames</span></div>
+        <table>
+          <thead><tr><th>Tracker</th><th>Unique IDs</th><th>Mean Len</th><th>Frag &lt;10f</th><th>Entries/Exits</th><th>OOS / OAO</th></tr></thead>
+          <tbody>
+            <tr><td><strong>OC-SORT</strong></td><td>27</td><td>58.1 fr</td><td class="text-cyan"><strong>0</strong></td><td>44 / 34</td><td>105 / 0</td></tr>
+            <tr><td><strong>OA-SORT</strong></td><td>27</td><td class="text-green"><strong>60.3 fr</strong></td><td>1</td><td>46 / 36</td><td>93 / 106</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: Centroid-to-BBox Comparison -->
+  <div id="tab-yf-bbox" class="demo-panel">
+    <div>
+      <div class="video-card">
+        <div class="video-wrapper">
+          <video id="vid-2" controls preload="metadata">
+            <source src="03_YoutubeFish35_Seq022_Centroid_to_BBox_Comparison.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="video-controls-bar">
+          <span><strong>Centroid vs. Derived-BBox Comparison:</strong> Same FCNet-FIDTM Detections on Test 022</span>
+          <div class="speed-btns">
+            <button class="speed-btn" onclick="setSpeed('vid-2', 0.25, this)">0.25x</button>
+            <button class="speed-btn" onclick="setSpeed('vid-2', 0.5, this)">0.5x</button>
+            <button class="speed-btn active" onclick="setSpeed('vid-2', 1.0, this)">1.0x</button>
+          </div>
+        </div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-box"><div class="kpi-label">Box Source</div><div class="kpi-val text-cyan">FIDTM Basin</div><div class="kpi-sub">Zero Faster-RCNN</div></div>
+        <div class="kpi-box"><div class="kpi-label">Point Churn</div><div class="kpi-val text-green">27 IDs</div><div class="kpi-sub">27% less churn vs BBox</div></div>
+        <div class="kpi-box"><div class="kpi-label">BBox-IoU Churn</div><div class="kpi-val" style="color:#f87171;">37 IDs</div><div class="kpi-sub">5 short fragments (&lt;10f)</div></div>
+        <div class="kpi-box"><div class="kpi-label">Lifespan Gain</div><div class="kpi-val text-green">+34.3%</div><div class="kpi-sub">60.3 vs 44.9 frames</div></div>
+      </div>
+    </div>
+    <div class="explanation-panel">
+      <div class="card">
+        <div class="card-title"><span>How Boxes Are Generated from Centroids</span><span class="badge">FIDTM Valley Width</span></div>
+        <div class="script-box">
+          For every <strong>FCNet-FIDTM</strong> centroid <code>(cx, cy, s)</code>, the right panel scans outward along horizontal/vertical axes on the <code>160×90</code> FIDTM activation grid until response drops below <code>0.24·s</code> or meets a neighbor valley (bounded by <code>0.55·d_NN</code>).
+          <br><br>
+          Comparing <strong>Point OA-SORT</strong> (left) against tracking those derived boxes with <strong>BBox IoU</strong> (right) proves direct centroid tracking prevents box-jitter IoU drops on small fish.
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>Point OA-SORT vs. Derived BBox IoU</span><span class="badge">Test 022</span></div>
+        <table>
+          <thead><tr><th>Representation</th><th>Unique IDs</th><th>Mean Len</th><th>Frag &lt;10f</th><th>Active MAE</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Point OA-SORT</strong></td><td class="text-green"><strong>27</strong></td><td class="text-green"><strong>60.3 fr</strong></td><td class="text-green"><strong>1</strong></td><td class="text-green"><strong>4.71</strong></td></tr>
+            <tr><td><strong>FIDTM BBox IoU</strong></td><td>37</td><td>44.9 fr</td><td>5</td><td>4.93</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: IOCfish5K 5373 Dense School -->
+  <div id="tab-ioc-dense" class="demo-panel">
+    <div>
+      <div class="video-card">
+        <div class="video-wrapper">
+          <video id="vid-0" controls preload="metadata">
+            <source src="01_IOCfish5K_5373_Points_OC_vs_OA_SORT.mp4" type="video/mp4">
+          </video>
+        </div>
+        <div class="video-controls-bar">
+          <span><strong>IOCfish5K Source:</strong> <code>bghZ2KHMjGI</code> @ 23:54 (<code>5373.jpg / 2936.jpg</code>, 240 frames @ 30 FPS)</span>
+          <div class="speed-btns">
+            <button class="speed-btn" onclick="setSpeed('vid-0', 0.25, this)">0.25x</button>
+            <button class="speed-btn" onclick="setSpeed('vid-0', 0.5, this)">0.5x</button>
+            <button class="speed-btn active" onclick="setSpeed('vid-0', 1.0, this)">1.0x</button>
+          </div>
+        </div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-box"><div class="kpi-label">Pipeline Mode</div><div class="kpi-val text-green">Points Only</div><div class="kpi-sub">FCNet-FIDTM 200e</div></div>
+        <div class="kpi-box"><div class="kpi-label">OC-SORT Unique</div><div class="kpi-val text-cyan">23 Fish</div><div class="kpi-sub">Mean Len: 153.2 fr</div></div>
+        <div class="kpi-box"><div class="kpi-label">OA-SORT Active</div><div class="kpi-val text-green">15.33 / fr</div><div class="kpi-sub">289 OAO Compensations</div></div>
+        <div class="kpi-box"><div class="kpi-label">Fragments (&lt;15f)</div><div class="kpi-val text-cyan">Only 3–4</div><div class="kpi-sub">Stable #1..#23 IDs</div></div>
+      </div>
+    </div>
+    <div class="explanation-panel">
+      <div class="card">
+        <div class="card-title"><span>IOCfish5K Dense School Verification</span><span class="badge">240 Frames @ 30 FPS</span></div>
+        <div class="script-box">
+          200-epoch <strong>FCNet-FIDTM</strong> + LMDS + elliptical fish-body NMS on IOCfish5K source clip <code>5373.jpg / 2936.jpg</code>, maintaining persistent centroid IDs up to <strong>153.2 frames</strong> mean continuity.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function showTab(tabId, btn) {
+      document.querySelectorAll('.demo-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+      document.querySelectorAll('video').forEach(v => v.pause());
+    }
+    function setSpeed(videoId, speed, btn) {
+      const vid = document.getElementById(videoId);
+      if (vid) {
+        vid.playbackRate = speed;
+        btn.parentElement.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+    }
+  </script>
+</body>
+</html>

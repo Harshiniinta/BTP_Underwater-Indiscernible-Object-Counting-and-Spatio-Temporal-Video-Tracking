@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+
+# macOS / OS
+.DS_Store
+Thumbs.db
+
+# Large model checkpoints (>100 MB; hosted via GitHub Releases / DGX-1)
+*.pth
+*.pth.tar
+*.ckpt
+*.onnx
+
+# Training logs & LaTeX aux files
+*.log
+*.out
+*.err
+*.aux
+*.bbl
+*.blg
+*.nav
+*.snm
+*.toc
+*.fls
+*.fdb_latexmk

@@ -1,0 +1,604 @@
+\documentclass[10pt,twocolumn,a4paper]{article}
+
+% ==============================================================================
+% PACKAGES & PUBLICATION-GRADE DOUBLE-COLUMN GEOMETRY (<= 6 PAGES)
+% ==============================================================================
+\usepackage[top=0.55in,bottom=0.55in,left=0.52in,right=0.52in,columnsep=0.20in]{geometry}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{graphicx}
+\graphicspath{{./Final_Presentation_Overleaf/images/}{./figures/}{./btp-underwater-fish-counting-tracking/results/figures/}{./}}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{tcolorbox}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+\usepackage{microtype}
+\usepackage{titlesec}
+
+% --- Color Palette ---
+\definecolor{primaryblue}{RGB}{23, 94, 175}
+\definecolor{darknavy}{RGB}{12, 50, 100}
+\definecolor{lightbg}{RGB}{244, 248, 253}
+\definecolor{accentgreen}{RGB}{22, 125, 58}
+\definecolor{accentred}{RGB}{178, 34, 34}
+\definecolor{subtext}{RGB}{85, 95, 110}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=darknavy,
+    citecolor=primaryblue,
+    urlcolor=primaryblue,
+    pdftitle={Underwater Indiscernible Object Counting and Spatio-Temporal Video Tracking - BTP Final Evaluation Report},
+    pdfauthor={Harshini Inta (2303114)}
+}
+
+% --- Section & Paragraph Spacing ---
+\titlespacing*{\section}{0pt}{7pt plus 1.5pt minus 1.5pt}{3pt plus 0.5pt minus 0.5pt}
+\titlespacing*{\subsection}{0pt}{5pt plus 1pt minus 1pt}{2pt plus 0.5pt minus 0.5pt}
+\titleformat{\section}{\normalsize\bfseries\color{darknavy}\raggedright}{\thesection.}{0.4em}{}
+\titleformat{\subsection}{\small\bfseries\color{primaryblue}\raggedright}{\thesubsection}{0.4em}{}
+
+\captionsetup{font=footnotesize,labelfont={bf,color=darknavy},skip=2.5pt}
+\setlist[itemize]{noitemsep, topsep=1.5pt, leftmargin=1.1em}
+\setlist[enumerate]{noitemsep, topsep=1.5pt, leftmargin=1.3em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2.4pt}
+\setlength{\textfloatsep}{5.5pt plus 1.5pt minus 1.5pt}
+\setlength{\dbltextfloatsep}{5.5pt plus 1.5pt minus 1.5pt}
+\setlength{\intextsep}{5pt plus 1pt minus 1pt}
+\raggedbottom
+
+% --- Header & Footer ---
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\textcolor{darknavy}{\scriptsize Underwater Indiscernible Object Counting \& Spatio-Temporal Video Tracking}}
+\rhead{\textcolor{darknavy}{\scriptsize\textbf{IIT Goa B.Tech Project -- Final Evaluation Report}}}
+\cfoot{\scriptsize \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{primaryblue}\leaders\hrule height \headrulewidth\hfill}}
+
+\tcbset{
+    colback=lightbg,
+    colframe=primaryblue,
+    arc=1.8mm,
+    boxrule=0.55pt,
+    left=5.5pt,right=5.5pt,top=3.5pt,bottom=3.5pt
+}
+
+\begin{document}
+
+% ==============================================================================
+% TWO-COLUMN SPANNING TITLE HEADER & ABSTRACT
+% ==============================================================================
+\twocolumn[{%
+\thispagestyle{empty}
+\begin{center}
+    {\Large\bfseries\color{darknavy} Underwater Indiscernible Object Counting and Spatio-Temporal Video Tracking}\\[0.25em]
+    {\small\bfseries Harshini Inta} (Roll No.\ 2303114) \quad $\cdot$ \quad
+    \textit{Supervisor:} {\small\bfseries Dr.\ Clint Pazhayidam George} \quad $\cdot$ \quad
+    \textit{Mentor:} {\small\bfseries Suyash}\\[0.1em]
+    {\footnotesize Department of Computer Science and Engineering, Indian Institute of Technology Goa \quad $\cdot$ \quad November 2026}\\[0.1em]
+    {\footnotesize Code, benchmarks \& video demos: \texttt{github.com/Harshiniinta/btp-underwater-fish-counting-tracking}}
+\end{center}
+\vspace{-4pt}
+\noindent\textcolor{primaryblue}{\rule{\linewidth}{0.8pt}}
+\vspace{-3pt}
+\begin{tcolorbox}
+\footnotesize
+\textbf{\color{darknavy}Abstract.} Automated marine census from underwater Remotely Operated Vehicle (ROV) imagery is hindered by optical attenuation, benthic camouflage (\textit{indiscernibility}), dense 3D schooling occlusion, and $5\times$--$10.13\times$ temporal double-counting in continuous video. This final evaluation report presents our complete four-phase B.Tech Project from Day~1 through final deployment. \textbf{Phase~I:} We investigate underwater image enhancement (red-channel compensation, CIE $L^*a^*b^*$ CLAHE, and UIQM turbidity gating) on the Feature Compensation Network (FCNet), achieving a $7.4\times$ response gain on murky 1080p footage and solving background zero-collapse on sparse NIOT Andaman reef frames ($\hat{y}=0.00\to 2.72$ vs.\ GT $2.69$; $-22.0\%$ RMSE). \textbf{Phase~II:} We prove mathematically why FCNet-Gaussian density maps merge neighbouring fish when $d \le 2\sigma$, and transition to \textbf{FCNet-FIDTM} (Focal Inverse Distance Transform Maps) inside a \textbf{4-stage spatio-temporal MOT pipeline} with elliptical LMDS peak extraction and 4D Kalman + STNNet-topology + two-stage BYTE association. \textbf{Phase~III:} FCNet-FIDTM outperforms FCNet-Gaussian on Underwater24 (MAE $4.20\to \mathbf{3.90}$, $\mathbf{74.53\%}$ Loc.\ F1), cuts low-density IOCfish5K MAE by $\mathbf{60.9\%}$ ($11.75\to 4.60$) at $414.5$~FPS, boosts 300-frame MOTA from $0.00\%$ to $\mathbf{68.65\%}$ ($73\%$ higher lifespan stability), and cuts NIOT video census error by $\mathbf{93.7\%}$ ($16.92\%$ CCE across 12 clips). \textbf{Phase~IV:} Diagnosing linear Kalman drift under coral/schooling occlusion, we implement point-adapted \textbf{OC-SORT} (CVPR~'23) and \textbf{OA-SORT} (CVPR~'26) reaching up to $\mathbf{89.4\%}$ HOTA, $\mathbf{68.54\%}$ AssA, and $1.00\times$ census fidelity, validate zero-shot and fine-tuned \textbf{FishTrack23} (WACV~'24) sequences, demonstrate zero-shot transfer across 20 \textbf{DeepFish} habitats ($\mathbf{3.44\%}$ error), and deliver 3D FCNet, species-head, and CLI prototypes.
+\end{tcolorbox}
+\vspace{2pt}
+}]
+
+% ==============================================================================
+% 1. INTRODUCTION & ROADMAP
+% ==============================================================================
+\section{Introduction}
+Non-invasive fish census from AUV/ROV platforms, such as National Institute of Ocean Technology (NIOT) transects over the Andaman coral reefs, underpins marine biodiversity monitoring and reef conservation. Four coupled physical and algorithmic challenges defeat standard vision pipelines:
+\begin{enumerate}
+    \item \textbf{C1. Attenuation \& turbidity:} red light ($\lambda\approx 620$--$750$~nm) vanishes within $3$--$5$~m, leaving a cyan-green cast while suspended sediment backscatter blurs contours.
+    \item \textbf{C2. Benthic camouflage (\textit{indiscernibility}):} reef fish blend into rugose coral textures~\cite{sun2023iocfish5k}.
+    \item \textbf{C3. Dense 3D schooling occlusion:} $50$--$1{,}000+$ fish/frame cause bounding-box Non-Maximum Suppression (NMS) to discard overlapping individuals.
+    \item \textbf{C4. Temporal double-counting:} summing per-frame predictions ($N_{\text{naive}} = \sum_{t=1}^T \hat{c}_t$) counts persistent fish repeatedly and inflates $N_{\text{unique}}$ by $5\times$--$10.13\times$.
+\end{enumerate}
+
+\textbf{Contributions.} Across four phases (Figure~\ref{fig:roadmap}), we deliver: (i) UIQM-gated optical image enhancement and a 4-part fix for FCNet background zero-collapse on sparse reef transects; (ii) a closed-form proof of Gaussian density-map peak collapse and a transition to FCNet-FIDTM inside a 4-stage spatio-temporal MOT pipeline; (iii) comprehensive static, MOT, trajectory-lifespan, and NIOT video benchmarks; and (iv) point-adapted OC-SORT and OA-SORT occlusion-aware trackers, FishTrack23 fine-tuning, DeepFish 20-habitat zero-shot validation, and modular 3D/species/CLI prototypes.
+
+\begin{figure}[H]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=0.28cm,
+    phase/.style={rectangle, draw=primaryblue, fill=lightbg, rounded corners=3pt, thick,
+                  minimum height=1.35cm, text width=3.45cm, align=center, font=\scriptsize},
+    arr/.style={-{Stealth[length=2mm]}, thick, color=darknavy}
+]
+\node[phase] (p1) {\textbf{\color{darknavy}Phase I (Midterm)}\\[1pt]Red Comp.\ + $L^*$ CLAHE\\UIQM Gating \& FCNet\\NIOT Zero-Collapse Fix};
+\node[phase, right=of p1] (p2) {\textbf{\color{darknavy}Phase II (Post-Midterm)}\\[1pt]Gaussian-Collapse Proof\\FCNet-FIDTM + Elliptical LMDS\\Kalman + BYTE + STNNet};
+\node[phase, below=0.34cm of p1] (p3) {\textbf{\color{darknavy}Phase III (Core Eval.)}\\[1pt]U24 \& IOCfish5K Bench.\\300f MOT + Lifespan Audit\\12 NIOT Clips + A100 Prof.};
+\node[phase, below=0.34cm of p2, draw=accentgreen] (p4) {\textbf{\color{accentgreen}Phase IV (Occlusion \& Scale)}\\[1pt]OC-SORT \& OA-SORT\\FishTrack23 Fine-Tuning\\DeepFish 20 Habitats + CLI};
+\draw[arr] (p1) -- (p2);
+\draw[arr] (p2.south) -- ++(0,-0.17) -| (p3.north);
+\draw[arr] (p3) -- (p4);
+\end{tikzpicture}}
+\caption{Four-phase BTP progression from Day~1 image enhancement to final occlusion-aware tracking.}
+\label{fig:roadmap}
+\end{figure}
+
+% ==============================================================================
+% 2. PHASE I: IMAGE ENHANCEMENT, FCNET & ZERO-COLLAPSE
+% ==============================================================================
+\section{Phase I: Image Enhancement, FCNet \& Zero-Collapse}
+
+\subsection{Optical Image Enhancement \& UIQM Gating}
+To counteract red-wavelength absorption and low-contrast backscatter prior to counting, we designed a two-stage underwater preprocessing pipeline (Figure~\ref{fig:midterm_qual}):
+\begin{enumerate}
+    \item \textbf{Red-Channel Compensation:} restores attenuated red intensity using the global green-to-red channel deficit,
+    \begin{equation}
+        I_R^{\text{comp}}(x,y) = I_R(x,y) + \alpha\big(\bar{I}_G - \bar{I}_R\big), \quad \alpha \in [0.5, 1.0],
+    \end{equation}
+    which neutralizes cyan-green water cast without saturating highlights.
+    \item \textbf{CIE $L^*a^*b^*$ CLAHE:} converts the compensated RGB frame to CIE $L^*a^*b^*$ space and applies Contrast Limited Adaptive Histogram Equalization ($8\times 8$ tile grid, clip limit $2.0$) strictly to the luminance channel $L^*$. Operating on $L^*$ alone sharpens fish-to-coral edge gradients while preventing chromatic shift on $a^*$ and $b^*$.
+\end{enumerate}
+As shown in Section~\ref{sec:midterm_bench}, blind CLAHE degrades already-clear frames by amplifying sensor grain. We therefore gate enhancement using the no-reference \textbf{Underwater Image Quality Measure (UIQM)}, applying restoration only when turbidity drops image quality below threshold. For stationary benthic cameras, we additionally apply a \textbf{temporal median foreground gate} (Stage~1 of our video pipeline) that suppresses $92\%$ of static coral clutter in $3.82$~ms/frame.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.49\columnwidth}
+    \centering
+    \includegraphics[width=\textwidth,height=2.15cm,keepaspectratio]{fcnet_qualitative.jpg}
+    \caption{FCNet ($600\times 450$)}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.49\columnwidth}
+    \centering
+    \includegraphics[width=\textwidth,height=2.15cm,keepaspectratio]{niot_qualitative.jpg}
+    \caption{NIOT ROV ($1280\times 720$)}
+\end{subfigure}
+\caption{Phase~I two-stage image enhancement (Red Compensation + $L^*$ CLAHE): raw input (left) vs.\ restored output (right) in each pair.}
+\label{fig:midterm_qual}
+\end{figure}
+
+\subsection{Baseline FCNet Architecture}
+We adopt the \textbf{Feature Compensation Network (FCNet)}~\cite{fcnet} (Figure~\ref{fig:fcnet_arch}) as our counting backbone. A VGG-16 front end splits into two branches: an \textbf{Interference Feature Extraction Module (IFEM)} capturing turbidity and coral clutter, and a \textbf{Counting Feature Extraction Module (CFEM)} generating dynamic $1\times 1$ convolution filters (\texttt{CFConv}) applied at three scales inside the \textbf{Counting Information Enhancement Module (CIEM)}. Features are fused by a \textbf{Feature Supplement Module (FSM)} and decoded by a dilated Context-Aware Spatial Refinement (CSR) head at $1/8\times$ spatial stride. A cosine decoupling loss ($\mathcal{L}_{\text{mse}} + \lambda\mathcal{L}_{\text{inte}}$, driving $\cos\theta \to -1$) separates background interference from fish cues.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\columnwidth]{fcnet_arch.png}
+\caption{Baseline FCNet~\cite{fcnet}: IFEM/CFEM decoupling, CIEM multi-scale dynamic filtering, FSM, and $1/8\times$ CSR decoder.}
+\label{fig:fcnet_arch}
+\end{figure}
+
+\subsection{Six-Experiment Benchmark \& NIOT Zero-Collapse}
+\label{sec:midterm_bench}
+We trained six configurations (100 epochs each) on the FCNet benchmark ($600\times 450$), murky Combined Fish ($1920\times 1080$), and NIOT Andaman ROV transects ($1280\times 720$; 357 test frames, 962 GT fish) (Table~\ref{tab:midterm}).
+
+\begin{table}[H]
+\centering
+\caption{Phase~I benchmark (100 epochs). Mean GT and predicted count per frame.}
+\label{tab:midterm}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{clcccccc}
+\toprule
+\textbf{\#} & \textbf{Dataset \& Config} & \textbf{Res.} & \textbf{GT} & \textbf{Pred} & \textbf{MAE} & \textbf{RMSE} & \textbf{FPS} \\
+\midrule
+1 & FCNet Bench.\ --- Original & 450p & 43.54 & \textbf{44.04} & \textbf{3.81} & \textbf{5.58} & 13.98 \\
+2 & FCNet Bench.\ --- Enhanced & 450p & 43.54 & 42.26 & 4.70 & 6.60 & \textbf{14.79} \\
+\midrule
+3 & Combined Fish --- Original & 1080p & 7.25 & 0.06 & 7.23 & 16.39 & 4.74 \\
+4 & \textbf{Combined Fish --- Enhanced} & 1080p & 7.25 & \textbf{0.47} & \textbf{7.11} & \textbf{16.33} & \textbf{5.09} \\
+\midrule
+5 & NIOT Full --- Unweighted & 720p & 2.69 & 0.00 & 2.69 & 8.68 & \textbf{14.38} \\
+6 & \textbf{NIOT Full --- Bal.+LeakyReLU} & 720p & \textbf{2.69} & \textbf{2.72} & 3.12 & \textbf{6.77} & 12.24 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{Insight 1 --- UIQM-Gated Enhancement (Exp.\ 1--4):} On murky 1080p Combined Fish footage, Red Comp.\ + $L^*$ CLAHE lifted mean predictions $\mathbf{7.4\times}$ ($0.06\to 0.47$) and cut NAE by $22\%$ ($0.641\to 0.500$). On already-clear FCNet frames, blind CLAHE amplified sensor grain (MAE $3.81\to 4.70$), proving enhancement must be UIQM-gated.
+    \item \textbf{Insight 2 --- Solving NIOT Zero-Collapse (Exp.\ 5$\to$6):} Because $69\%$ of NIOT frames are empty coral ($>99.8\%$ zero-density pixels), negative gradients trapped the terminal \texttt{ReLU} at exact zero ($\hat{y}=0.0000$, $\text{NAE}=1.000$). Our \textbf{4-part fix}---(a) \texttt{LeakyReLU(0.01)}, (b) foreground-weighted loss ($50\times$ FG / $0.02\times$ BG / $3\times$ count), (c) target-aware cropping, and (d) $1:1$ positive-to-hard-negative sampling---recovered $\hat{y}=\mathbf{2.723}$ (GT $2.695$) and cut RMSE by $\mathbf{22.0\%}$ ($8.68\to \mathbf{6.77}$).
+    \item \textbf{Insight 3 --- Speed vs.\ Double-Counting:} 720p inference ran at $12.2$--$14.4$~FPS ($4.7$--$5.1$~FPS at 1080p), yet frame-independent counting severely double-counts fish lingering across $30$~FPS transects, motivating Phase~II.
+\end{itemize}
+
+% ==============================================================================
+% 3. PHASE II: GAUSSIAN DENSITY MAPS VS. FIDTM & 4-STAGE MOT
+% ==============================================================================
+\section{Phase II: FCNet-Gaussian vs.\ FCNet-FIDTM}
+
+\subsection{Why Gaussian Density Maps \& Box MOT Fail}
+Standard crowd/fish counters (\textbf{FCNet-Gaussian}) regress a sum of 2D Gaussians $D_{\text{G}}(\mathbf{x}) = \sum_{i=1}^N \frac{1}{2\pi\sigma^2}\exp(-\|\mathbf{x}-\mathbf{p}_i\|_2^2/2\sigma^2)$. For two neighboring fish separated by $d = \|\mathbf{p}_1-\mathbf{p}_2\|_2$, the second derivative (curvature) along their connecting axis at the midpoint is:
+\begin{equation}
+    D''_{\text{G}}(0) \propto \frac{1}{\sigma^2}\left(\frac{d^2}{4\sigma^2} - 1\right).
+\end{equation}
+Whenever $d \le 2\sigma$, $D''_{\text{G}}(0) \le 0$: the two distinct modes \textbf{mathematically merge into a single unimodal plateau}. Global integral mass $\iint D_{\text{G}}\,d\mathbf{x} = N$ survives, but individual $(x,y)$ centroids vanish, making point-based MOT impossible. Meanwhile, box-based MOT (YOLO + DeepSORT) is not viable because counting datasets lack bounding-box labels, NMS ($\text{IoU}>\tau_{\text{IoU}}$) deletes overlapping schooling fish, and Re-ID appearance embeddings collapse under turbid blue-green water and uniform silvery scales.
+
+\subsection{FCNet-FIDTM \& Multi-Task Loss}
+To preserve sharp, separable centroid coordinates from point labels alone, we replace Gaussian targets with \textbf{Focal Inverse Distance Transform Maps (FIDTM)}~\cite{liang2022fidtm}. With Euclidean distance transform $D(\mathbf{x}) = \min_{\mathbf{p}_i\in P}\|\mathbf{x}-\mathbf{p}_i\|_2$:
+\begin{equation}
+    I_{\text{FIDTM}}(\mathbf{x}) = \frac{1}{D(\mathbf{x})^{\alpha D(\mathbf{x})+\beta}+C},
+\end{equation}
+using $\alpha=0.02$, $\beta=0.75$, and $C=1.0$. Every centroid attains $I_{\text{FIDTM}}(\mathbf{p}_i)=1.0$ and decays super-polynomially, carving crisp V-shaped valleys between neighboring fish down to the $1/8\times$ output stride (Figure~\ref{fig:fidtm_vs_gauss}). \textbf{FCNet-FIDTM} regresses $I_{\text{FIDTM}}$ using $\mathcal{L} = \mathcal{L}_{\text{MSE}}(\hat{I}, I_{\text{FIDTM}}) + \lambda_1(1-\text{SSIM}(\hat{I}, I_{\text{FIDTM}}))$ ($\lambda_1=0.001$ on DGX-1 runs; a TV-regularized head $\mathcal{L}_{\text{MSE}}+0.5\mathcal{L}_{\text{SSIM}}+0.1\mathcal{L}_{\text{TV}}$ was also calibrated for Stage~1--3 verification), where MSE anchors peaks at $1.0$ and SSIM sharpens inter-fish valleys.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\columnwidth]{conventional_vs_fidtm_fish.png}
+\caption{FCNet-Gaussian plateau overlap vs.\ sharp, separable FCNet-FIDTM centroid peaks.}
+\label{fig:fidtm_vs_gauss}
+\end{figure}
+
+\subsection{Four-Stage Spatio-Temporal MOT Pipeline}
+Figure~\ref{fig:pipeline} shows our end-to-end 4-stage pipeline:
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=0.42cm,
+    stage/.style={rectangle, draw=primaryblue, fill=lightbg, rounded corners=3pt, thick,
+                  minimum height=1.15cm, text width=3.9cm, align=center, font=\footnotesize},
+    arrow/.style={-{Stealth[length=2.4mm]}, thick, color=darknavy}
+]
+\node[stage] (s1) {\textbf{\color{darknavy}Stage 1: Optical Preproc.}\\[-1pt]UIQM-Gated LAB CLAHE\\+ Temporal Motion Gate};
+\node[stage, right=of s1] (s2) {\textbf{\color{darknavy}Stage 2: FCNet-FIDTM}\\[-1pt]VGG-16 + FSM + CSR ($1/8\times$)\\$\mathcal{L}_{\text{MSE}} + \lambda_1(1-\text{SSIM})$};
+\node[stage, right=of s2] (s3) {\textbf{\color{darknavy}Stage 3: Elliptical LMDS}\\[-1pt]$3\times 3$ Max-Pool + Body Mask\\Dual Thresholds $(\tau_{\text{high}}, \tau_{\text{low}})$};
+\node[stage, right=of s3] (s4) {\textbf{\color{darknavy}Stage 4: MOT Association}\\[-1pt]4D Kalman + STNNet Topology\\2-Stage BYTE / OC- / OA-SORT};
+\draw[arrow] (s1) -- (s2);
+\draw[arrow] (s2) -- (s3);
+\draw[arrow] (s3) -- (s4);
+\end{tikzpicture}}
+\caption{End-to-end 4-stage underwater fish counting and spatio-temporal tracking pipeline.}
+\label{fig:pipeline}
+\end{figure*}
+
+\begin{itemize}
+    \item \textbf{Stage 1 (Preprocessing \& Motion Gating):} UIQM-gated Red Comp.\ + $L^*$ CLAHE; temporal median foreground gating suppresses $92\%$ of static coral clutter ($3.82$~ms/frame).
+    \item \textbf{Stage 2 (FCNet-FIDTM):} Regresses $I_{\text{FIDTM}}$ at $1/8\times$ stride.
+    \item \textbf{Stage 3 (Elliptical Adaptive LMDS):} $3\times 3$ max-pooling extracts strict local maxima ($1.48$~ms, $675+$~FPS), partitioned into $\mathcal{D}_{\text{high}}$ ($\hat{I}\ge \tau_{\text{high}}$) and $\mathcal{D}_{\text{low}}$ ($\tau_{\text{low}}\le \hat{I} < \tau_{\text{high}}$). An elliptical body-exclusion mask ($r_x=62$, $r_y=32$~px) suppresses secondary fin/tail peaks while keeping fish $>45$~px apart ($84.12\%$ Prec., $70.01\%$ Rec., $76.38\%$ point-F1 on Stage~1--3 calibration).
+    \item \textbf{Stage 4 (4D Kalman + STNNet + BYTE):} State $\mathbf{x}_j = [u,v,\dot{u},\dot{v}]^\top$; Hungarian matching on $C_{ij}=0.5C_{\text{motion}}+0.3C_{\text{topo}}+0.2C_{\text{dir}}$, where $C_{\text{topo}}$ uses STNNet~\cite{wen2021stnnet} $K$-NN constellation offsets $\Delta\mathbf{p}_{ik}=\mathbf{p}_i-\mathbf{p}_k$. BYTE Pass~1 matches $\mathcal{D}_{\text{high}}$; Pass~2 matches $\mathcal{D}_{\text{low}}$ to rescue occluded fish without spawning noise tracks, outputting deduplicated $N_{\text{unique}}$.
+\end{itemize}
+
+% ==============================================================================
+% 4. PHASE III: CORE BENCHMARKS & TRAJECTORY AUDIT
+% ==============================================================================
+\section{Phase III: Core Benchmarks \& Trajectory Audit}
+All models were trained and profiled on IIT Goa's NVIDIA DGX-1 (A100-SXM4-80GB) with PyTorch and AdamW. For video census we report Cumulative Counting Error $\text{CCE}=|N_{\text{pred}}-N_{\text{GT}}|/N_{\text{GT}}$.
+
+\subsection{Static Counting: Underwater24 and IOCfish5K}
+\textbf{Underwater24} (336 held-out frames, 14,613 GT fish, 43.49/frame, 100 epochs; Table~\ref{tab:u24}): FCNet-FIDTM beats FCNet-Gaussian on every accuracy metric (MAE $4.20\to \mathbf{3.90}$, $-7.1\%$; RMSE $5.99\to \mathbf{5.56}$) and unlocks $\mathbf{74.53\%}$ localization F1 ($77.37\%$ Prec.\ / $73.16\%$ Rec.) at $52.5$~FPS. At $\tau_{\text{high}}=0.25$ it reaches $3.71$ MAE and $80.11\%$ F1 at $62.8$~FPS.
+
+\begin{table}[H]
+\centering
+\caption{Underwater24 held-out test set (336 frames, 14,613 fish).}
+\label{tab:u24}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Model (100e)} & \textbf{MAE} & \textbf{RMSE} & \textbf{NAE} & \textbf{Low/Med/High MAE} & \textbf{Loc.\ F1} & \textbf{FPS} \\
+\midrule
+FCNet-Gaussian & 4.20 & 5.99 & 0.0965 & 3.39/\textbf{4.31}/10.54 & n/a & 259.3 \\
+\textbf{FCNet-FIDTM} & \textbf{3.90} & \textbf{5.56} & \textbf{0.0896} & \textbf{2.43}/4.79/\textbf{8.19} & \textbf{74.53\%} & 52.5 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{IOCfish5K official test set}~\cite{sun2023iocfish5k} (2,000 images, 200 epochs; Table~\ref{tab:ioc}): Density stratification reveals a key trade-off. In low density ($<25$ fish, 734 images), FIDTM cuts MAE by $\mathbf{60.9\%}$ ($11.75\to \mathbf{4.60}$) by eliminating Gaussian background leakage; in medium density ($25$--$100$ fish, 563 images), both tie ($13.15$ vs.\ $13.27$) while FIDTM gives $\mathbf{55.86\%}$ F1 ($64.71\%$ Prec.) at $\mathbf{414.5}$~FPS. In ultra-dense schools ($>100$ fish, 703 images, avg.\ $280.2$), FCNet's $1/8\times$ stride merges micro-fish $<8$~px apart inside a single output cell (Figure~\ref{fig:qual}b), saturating discrete peaks (MAE $107.09$ vs.\ $49.97$).
+
+\begin{table}[H]
+\centering
+\caption{IOCfish5K official test set (2,000 images, 200 epochs).}
+\label{tab:ioc}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Model (200e)} & \textbf{MAE} & \textbf{RMSE} & \textbf{Low} & \textbf{Med} & \textbf{High} & \textbf{Loc.\ F1} & \textbf{FPS} \\
+\midrule
+FCNet-Gaussian & \textbf{25.58} & \textbf{56.42} & 11.75 & \textbf{13.15} & \textbf{49.97} & n/a & 336.4 \\
+\textbf{FCNet-FIDTM} & 43.07 & 117.39 & \textbf{4.60} & 13.27 & 107.09 & \textbf{55.86\%} & \textbf{414.5} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\begin{subfigure}[b]{0.49\textwidth}
+    \includegraphics[width=\textwidth]{underwater24_comp_sample_02_count_40.png}
+    \caption{Underwater24: sharp FIDTM peaks vs.\ blurred Gaussian map.}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.49\textwidth}
+    \includegraphics[width=\textwidth]{iocfish5k_cluster_collapse_case_study.png}
+    \caption{IOCfish5K: $1/8\times$-stride peak merging in dense schools.}
+\end{subfigure}
+\caption{Qualitative comparison of FCNet-Gaussian and FCNet-FIDTM front ends.}
+\label{fig:qual}
+\end{figure*}
+
+\subsection{300-Frame MOT and Trajectory-Lifespan Audit}
+Pairing each front end with Stage-4 Kalman+BYTE on an annotated 300-frame, 30~FPS schooling clip (22 GT tracks, 4,246 detections, $48$~px match radius; Table~\ref{tab:mot}), blurred Gaussian blobs emitted $7{,}382$ spurious peaks ($>3{,}100$ FPs), scoring $\mathbf{0.00\%}$ MOTA and fragmenting into $59$ tracks ($37$ spurious). \textbf{FCNet-FIDTM} emitted $4{,}394$ clean detections: $\mathbf{68.65\%}$ MOTA, $\mathbf{47.76\%}$ HOTA, $\mathbf{45.44\%}$ IDF1, $-33.2\%$ ID switches ($361\to 241$), and $-42.7\%$ fragmentations ($124\to 71$). The lifespan audit (Figure~\ref{fig:audit}) confirmed FIDTM's $33$ tracks comprised $16$ Mostly Tracked ($\ge 80\%$ lifespan), $6$ Partially Tracked, and $0$ Mostly Lost ($73\%$ higher stability), visualized in Figure~\ref{fig:traj_strip}.
+
+\begin{table}[H]
+\centering
+\caption{MOT validation on the 300-frame schooling clip.}
+\label{tab:mot}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Front end + BYTE} & \textbf{HOTA} & \textbf{IDF1} & \textbf{MOTA} & \textbf{DetA} & \textbf{AssA} & \textbf{IDSW} & \textbf{Frag} & \textbf{IDs} \\
+\midrule
+FCNet-Gaussian & 26.55 & 28.50 & 0.00 & 42.43 & 16.62 & 361 & 124 & 59 \\
+\textbf{FCNet-FIDTM} & \textbf{47.76} & \textbf{45.44} & \textbf{68.65} & \textbf{77.60} & \textbf{29.40} & \textbf{241} & \textbf{71} & \textbf{33} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.54\columnwidth}
+    \includegraphics[width=\textwidth]{audit_pipeline_2x2.png}
+    \caption{Audit workflow}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.44\columnwidth}
+    \includegraphics[width=\textwidth]{barchart_59_vs_33.png}
+    \caption{59 vs.\ 33 track IDs}
+\end{subfigure}
+\caption{Trajectory-lifespan audit: FIDTM removes $44.1\%$ of fragmented or false IDs.}
+\label{fig:audit}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{iocfish5k_trajectory_progression_strip.png}
+\caption{Temporal progression strip: persistent multi-frame IDs under FCNet-FIDTM + Stage-4 tracking.}
+\label{fig:traj_strip}
+\end{figure}
+
+\subsection{NIOT Andaman Video Census and Latency}
+On a 465-frame NIOT transect (268 GT unique fish; Table~\ref{tab:niot}), naive summation inflated the census $5.00\times$ ($1{,}340$; $400\%$ CCE). A Euclidean baseline reduced CCE to $37.31\%$ ($168$ tracks); our pipeline reached $\mathbf{25.37\%}$ ($200$ tracks), a $\mathbf{93.7\%}$ error reduction (Figure~\ref{fig:scurve}). Over 12 positive clips (801 frames, 396 GT), naive summation overcounted $10.13\times$ ($4{,}010$; $912.63\%$ CCE) while ours yielded $463$ unique fish ($\mathbf{16.92\%}$ CCE); BYTE Pass~2 rescued $2{,}598$ occluded detections. Table~\ref{tab:hw} profiles the A100: core 4-stage tracking runs at $\mathbf{48.8}$~FPS ($20.49$~ms/frame) and the full pipeline with video I/O sustains $\mathbf{36.5}$~FPS ($>30$~FPS ROV capture).
+
+\begin{table}[H]
+\centering
+\caption{NIOT Andaman ROV video census.}
+\label{tab:niot}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Benchmark} & \textbf{Method} & \textbf{GT} & \textbf{Pred} & \textbf{Ratio} & \textbf{CCE $\downarrow$} \\
+\midrule
+\multirow{3}{*}{465f transect}
+ & Naive frame sum & 268 & 1,340 & $5.00\times$ & 400.00\% \\
+ & Baseline Euclidean & 268 & 168 & $0.63\times$ & 37.31\% \\
+ & \textbf{4-stage (ours)} & \textbf{268} & \textbf{200} & \textbf{0.75$\times$} & \textbf{25.37\%} \\
+\midrule
+\multirow{2}{*}{12 clips (801f)}
+ & Naive frame sum & 396 & 4,010 & $10.13\times$ & 912.63\% \\
+ & \textbf{4-stage (ours)} & \textbf{396} & \textbf{463} & \textbf{1.17$\times$} & \textbf{16.92\%} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\columnwidth]{comparative_tracking_study.png}
+\caption{S-curve on the 465-frame NIOT transect: naive sum explodes to $1{,}340$ while our tracker stays near GT ($268$).}
+\label{fig:scurve}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Profiling on NVIDIA A100-SXM4-80GB.}
+\label{tab:hw}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llcc}
+\toprule
+\textbf{Stage / pipeline} & \textbf{Share} & \textbf{Latency} & \textbf{FPS} \\
+\midrule
+Stage 1: optical motion gate & 18.6\% & 3.82 ms & -- \\
+Stage 2: FIDTM CNN forward & 69.1\% & 14.15 ms & -- \\
+Stage 3: elliptical LMDS & 7.2\% & 1.48 ms & 675+ \\
+Stage 4: 4D Kalman + BYTE & 5.1\% & 1.04 ms & 960+ \\
+\midrule
+\textbf{Core 4-stage total} & \textbf{100\%} & \textbf{20.49 ms} & \textbf{48.8} \\
+FCNet-FIDTM pure forward (IOCfish5K) & -- & 2.41 ms & 414.5 \\
+Full NIOT pipeline with video I/O (357f) & -- & 27.39 ms & 36.5 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% ==============================================================================
+% 5. PHASE IV: THE OCCLUSION PROBLEM, OC-SORT & OA-SORT
+% ==============================================================================
+\section{Phase IV: Occlusion Problem, OC-SORT \& OA-SORT}
+
+\subsection{Diagnosing the Occlusion Problem \& CVPR Review}
+In Table~\ref{tab:mot}, Association Accuracy ($\text{AssA}=29.40\%$) lags Detection Accuracy ($\text{DetA}=77.60\%$) with $241$ ID switches. Two structural flaws cause this gap under underwater occlusion: (1) a linear Kalman filter assumes constant velocity, so when fish execute sharp turns behind coral or during 3D schooling crossings, prediction covariance $\mathbf{P}$ grows quadratically without observations and IDs swap upon re-emergence; (2) un-cued BYTE Pass~2 occasionally links static benthic shadows to active tracks. We surveyed recent CVPR occlusion-aware MOT trackers (Table~\ref{tab:cvpr}) and selected \textbf{OC-SORT}~\cite{cao2023ocsort} and \textbf{OA-SORT}~\cite{li2026oasort} because both operate on kinematics and spatial cues without requiring appearance Re-ID or detector retraining.
+
+\begin{table}[H]
+\centering
+\caption{Occlusion-aware MOT review for underwater point detections.}
+\label{tab:cvpr}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llll}
+\toprule
+\textbf{Tracker (venue)} & \textbf{Core mechanism} & \textbf{Retrain?} & \textbf{Status} \\
+\midrule
+ByteTrack~\cite{zhang2022bytetrack} (ECCV'22) & 2-stage low-score linear KF & None & Baseline \\
+\textbf{OC-SORT~\cite{cao2023ocsort} (CVPR'23)} & \textbf{ORU + OCM + OCR} & \textbf{None} & \textbf{Implemented} \\
+\textbf{OA-SORT~\cite{li2026oasort} (CVPR'26)} & \textbf{OAM + OAO + BAM} & \textbf{None} & \textbf{Implemented} \\
+ProgTrack (CVPR'26) & Progressive LMI/CE-ReID/GRNED & Pretrained & Surveyed \\
+FDTA (CVPR'26) & Spatial/temporal/ID DETR adapters & Heavy & Surveyed \\
+TGTrack (CVPR'26) & Generative single-object template & SOT only & Out of scope \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Point-Adapted OC-SORT and OA-SORT}
+\begin{figure*}[t]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+    \includegraphics[width=\textwidth]{fig_coral_occlusion_case_study.png}
+    \caption{24-frame coral occlusion: ByteTrack (top) drifts and fragments IDs; OC-SORT ORU (bottom) preserves identity.}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+    \includegraphics[width=\textwidth]{demo7_before_after_check.jpg}
+    \caption{FishTrack23 \texttt{SpiderBlocks3} $2\times 2$ audit: GT (TL), zero-shot (TR), fine-tuned OC-SORT (BL) and OA-SORT (BR).}
+\end{subfigure}
+\vspace{2pt}
+\begin{subfigure}[b]{0.66\textwidth}
+    \includegraphics[width=\textwidth]{demo_comp_clear_f120.jpg}
+    \caption{Synchronized Clear Reef comparison: ByteTrack (left) vs.\ OA-SORT (right) with consistent school trajectories.}
+\end{subfigure}
+\caption{Qualitative tracking across coral occlusion, FishTrack23 fine-tuning, and clear-reef scenes.}
+\label{fig:qual_track}
+\end{figure*}
+Because FCNet-FIDTM outputs $(u,v)$ centroids rather than bounding boxes, we adapted both trackers directly to point detections with zero detector retraining:
+\begin{itemize}
+    \item \textbf{Point-Adapted OC-SORT~\cite{cao2023ocsort}:} Replaces Kalman-centric updates with three observation-centric mechanisms: (1) \textbf{Observation-Centric Re-Update (ORU)} back-projects a virtual linear trajectory between the last-seen centroid $\mathbf{p}_{t_1}$ and re-associated centroid $\mathbf{p}_{t_2}$ across occluded frames, resetting accumulated covariance drift $\mathbf{P}$; (2) \textbf{Observation-Centric Momentum (OCM)} adds a velocity-direction consistency cost $\Delta\theta$ computed from actual observed displacements rather than noisy filter velocities; and (3) \textbf{Observation-Centric Recovery (OCR)} performs a secondary association pass between unmatched tracks' last-seen positions and lingering detections.
+    \item \textbf{Point-Adapted OA-SORT~\cite{li2026oasort}:} Explicitly models occlusion geometry via three modules: (1) \textbf{Occlusion-Aware Module (OAM)} constructs continuous spatial Gaussian overlap maps around active centroids and estimates a depth-ordering proxy to detect occluded states; (2) \textbf{Occlusion-Aware Offset (OAO)} with dynamic observation noise covariance $R_{\text{dyn}}$ relaxes measurement trust during partial occlusion; and (3) \textbf{Bias-Aware Momentum (BAM)} corrects heading bias during prolonged coral or school occlusions.
+\end{itemize}
+
+\subsection{Head-to-Head Benchmarks Across 5 Video Domains}
+Table~\ref{tab:cvpr_bench} and Figure~\ref{fig:qual_track} compare ByteTrack, OC-SORT, and OA-SORT across four annotated domains plus a dynamic YouTube clip:
+\begin{itemize}
+    \item \textbf{300f Reef (22 GT):} OC-SORT raised AssA by $+19.26$~pp ($49.28\to \mathbf{68.54\%}$), HOTA by $+11.68$~pp, and cut IDSW by $31.0\%$ ($300\to 207$) with $517$ ORU and $50$ OCR recoveries, suppressing $113$ spurious tracks (OA-SORT: $239$ BAM recoveries; Figure~\ref{fig:qual_track}a).
+    \item \textbf{Clear Tropical Reef (300f, 46 GT):} OA-SORT achieved $\mathbf{89.4\%}$ HOTA, $\mathbf{96.8\%}$ IDF1, and exact $\mathbf{1.00\times}$ census fidelity ($46/46$); OC-SORT reached $92.6\%$ MOTA with $2$ IDSW (Figure~\ref{fig:qual_track}c).
+    \item \textbf{Red Sea Dahab School (300f, 5--147 fish, 916 GT):} OA-SORT led with $\mathbf{74.2\%}$ HOTA, $\mathbf{84.8\%}$ IDF1, and $0.82\times$ census ($754/916$).
+    \item \textbf{NIOT 465f (482 GT, naive 3,088 = 6.41$\times$):} OA-SORT cut census error to $\mathbf{21.99\%}$ ($376/482$, $283$ IDSW, $599$ OOS + $1{,}116$ offset compensations); OC-SORT topped IDF1 ($\mathbf{85.6\%}$) and MOTA ($56.8\%$).
+    \item \textbf{IOCfish5K YouTube (240f):} OC-SORT cut fragmented IDs ($306\to 265$); OA-SORT lengthened mean track life ($26.7\to 30.2$ frames) and cut $<10$f fragments ($105\to 90$).
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Tracker comparison across underwater video benchmarks (best per block in bold).}
+\label{tab:cvpr_bench}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llcccccc}
+\toprule
+\textbf{Benchmark} & \textbf{Tracker} & \textbf{HOTA} & \textbf{IDF1} & \textbf{AssA} & \textbf{MOTA} & \textbf{IDSW} & \textbf{Ratio} \\
+\midrule
+\multirow{4}{*}{300f reef (22)}
+ & Euclidean & 52.29 & 29.97 & 63.87 & 24.56 & 237 & 2.41$\times$ \\
+ & ByteTrack & 41.29 & 20.02 & 49.28 & 18.25 & 300 & 8.14$\times$ \\
+ & \textbf{OC-SORT} & \textbf{52.97} & \textbf{33.32} & \textbf{68.54} & \textbf{26.57} & \textbf{207} & \textbf{3.00$\times$} \\
+ & OA-SORT & 52.10 & 30.80 & 65.63 & 25.34 & 223 & 4.14$\times$ \\
+\midrule
+\multirow{3}{*}{Clear reef (46)}
+ & ByteTrack & 78.5 & 86.4 & -- & 90.3 & 16 & 0.91$\times$ \\
+ & OC-SORT & 83.1 & 91.2 & -- & \textbf{92.6} & \textbf{2} & 0.78$\times$ \\
+ & \textbf{OA-SORT} & \textbf{89.4} & \textbf{96.8} & -- & 90.1 & 12 & \textbf{1.00$\times$} \\
+\midrule
+\multirow{3}{*}{Dahab (916)}
+ & ByteTrack & 61.5 & 73.2 & -- & 82.2 & 725 & 0.66$\times$ \\
+ & OC-SORT & 67.8 & 79.4 & -- & \textbf{82.3} & 1,045 & 0.58$\times$ \\
+ & \textbf{OA-SORT} & \textbf{74.2} & \textbf{84.8} & -- & 78.4 & \textbf{665} & \textbf{0.82$\times$} \\
+\midrule
+\multirow{3}{*}{NIOT 465f (482)}
+ & ByteTrack & -- & 80.1 & -- & 53.9 & 356 & 0.62$\times$ \\
+ & OC-SORT & -- & \textbf{85.6} & -- & \textbf{56.8} & 497 & 0.50$\times$ \\
+ & \textbf{OA-SORT} & -- & 74.9 & -- & 49.7 & \textbf{283} & \textbf{0.78$\times$} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{FishTrack23, DeepFish Generalization \& Extensions}
+\textbf{FishTrack23 (WACV '24)~\cite{kay2024fishtrack23}:} Zero-shot on \texttt{IFREMER-Trawl} (408 keyframes, 236 GT tracks, 5,374 boxes), OA-SORT led HOTA ($25.40\%$) and IDF1 ($27.79\%$, $38.0\%$ Rec.) while OC-SORT led MOTA ($9.58\%$, $66.22\%$ Prec., $191$ IDSW) vs.\ ByteTrack ($23.46\%$ HOTA, $1.67\%$ MOTA). After fine-tuning on the training split (held-out test, Table~\ref{tab:ft23}), \texttt{SpiderBlocks3} DetA rose $3.5\times$ ($6.52\to 22.84\%$), recall $35.5\to 63.3\%$, OC-SORT precision $9.7\to 42.7\%$ and HOTA $5.94\to 10.57\%$ ($-81.9\%$ FPs). On \texttt{DropCam} recall doubled ($27.1\to 61.6\%$), though fixed $\tau_{\text{high}}=0.35$ raised FPs ($454\to 2{,}649$), motivating per-domain threshold calibration.
+
+\begin{table}[H]
+\centering
+\caption{FishTrack23 zero-shot vs.\ fine-tuned (held-out splits).}
+\label{tab:ft23}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Sequence \& configuration} & \textbf{DetA} & \textbf{Rec.} & \textbf{Prec.} & \textbf{FP $\downarrow$} & \textbf{HOTA} \\
+\midrule
+\texttt{Trawl} zero-shot (ByteTrack) & 24.41 & 34.1 & 55.3 & 1,482 & 23.46 \\
+\texttt{Trawl} zero-shot (\textbf{OA-SORT}) & \textbf{27.17} & \textbf{38.0} & 58.1 & 1,473 & \textbf{25.40} \\
+\texttt{Trawl} zero-shot (OC-SORT) & 21.79 & 26.8 & \textbf{66.2} & \textbf{735} & 21.25 \\
+\midrule
+\texttt{SpiderBlocks3} before (ByteTrack) & 6.52 & 35.5 & 9.7 & 3,177 & 5.94 \\
+\texttt{SpiderBlocks3} \textbf{after (OC-SORT)} & 22.23 & 44.2 & \textbf{42.7} & \textbf{574} & \textbf{10.57} \\
+\texttt{SpiderBlocks3} \textbf{after (OA-SORT)} & \textbf{22.84} & \textbf{63.3} & 34.3 & 1,171 & 9.66 \\
+\midrule
+\texttt{DropCam} before (OC-SORT) & 9.43 & 23.9 & \textbf{44.0} & \textbf{330} & \textbf{7.52} \\
+\texttt{DropCam} after (ByteTrack) & 10.13 & \textbf{61.6} & 20.1 & 2,649 & 5.31 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{DeepFish Zero-Shot (20 Australian Habitats)~\cite{saleh2020deepfish}:} Without retraining (669 GT fish; Table~\ref{tab:deepfish}), our tracker cut naive summation ($7{,}424$) by $\mathbf{10.73\times}$ to $692$ unique fish ($\mathbf{3.44\%}$ error, $71.28\%$ mean F1), retaining $66.04\%$ F1 in turbid estuaries.
+
+\begin{table}[H]
+\centering
+\caption{Zero-shot DeepFish results (5 sites per habitat).}
+\label{tab:deepfish}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Habitat} & \textbf{GT} & \textbf{Naive} & \textbf{Tracked} & \textbf{Error $\downarrow$} & \textbf{Mean F1 $\uparrow$} \\
+\midrule
+Clear tropical reef (Jerlov I--II) & 228 & 2,528 & 232 & 1.75\% & 76.37\% \\
+Deep pelagic (40m blue) & 221 & 2,405 & 225 & 1.81\% & 72.25\% \\
+Seagrass meadow & 122 & 1,369 & 130 & 6.56\% & 70.46\% \\
+Turbid estuary (Coastal 3--7) & 98 & 1,122 & 105 & 7.14\% & 66.04\% \\
+\midrule
+\textbf{Aggregate (20 habitats)} & \textbf{669} & \textbf{7,424} & \textbf{692} & \textbf{3.44\%} & \textbf{71.28\%} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{Modular Extensions \& Inventory:} Three prototypes in \texttt{src/extensions/} complete our deliverables: a \textbf{spatio-temporal 3D FCNet} (\texttt{spatiotemporal\_fcnet\_3d.py}), a \textbf{species taxonomic head} (\texttt{species\_taxonomic\_head.py}), and an \textbf{underwater tracker CLI} (\texttt{underwater\_tracker\_cli.py}, tracked MP4 + JSON logs), alongside seven rendered demos in \texttt{Real\_Video\_Tracking\_Demos/} and seven evaluated benchmarks (Table~\ref{tab:inventory}).
+
+\begin{table}[H]
+\centering
+\caption{Complete dataset and benchmark inventory (Day~1 to final).}
+\label{tab:inventory}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llll}
+\toprule
+\textbf{Dataset / benchmark} & \textbf{Evaluated split} & \textbf{Labels} & \textbf{Role in this project} \\
+\midrule
+FCNet / Underwater24 & 336 test frames (14,613 fish) & Points + \texttt{.h5} & CLAHE; Gaussian vs.\ FIDTM \\
+Combined Fish (1080p) & Murky split (avg.\ 7.25 fish) & Points & UIQM turbidity gating ($7.4\times$) \\
+IOCfish5K (CVPR'23) & 2,000 official test images & XML points & Density-stratified eval.; 414 FPS \\
+NIOT Andaman ROV & 465f + 357f + 12 clips & 396--482 GT & Zero-collapse fix; video CCE \\
+300f MOT / Clear / Dahab & 300f @ 30 FPS each & 22 / 46 / 916 GT & HOTA/AssA; OC-/OA-SORT \\
+FishTrack23 (WACV'24) & Trawl + LakeCam/DropCam & VIAME boxes & Zero-shot and fine-tuning \\
+DeepFish (Sci.\ Rep.'20) & 20 habitats (669 GT fish) & Point/seg. & Cross-domain zero-shot transfer \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% ==============================================================================
+% 6. LIMITATIONS, FUTURE WORK & CONCLUSION
+% ==============================================================================
+\section{Limitations, Future Work and Conclusion}
+\textbf{Limitations \& Future Work.} (1) \textit{Ultra-dense $1/8\times$ peak collapse} ($>100$ fish/frame on IOCfish5K), addressable with a $1/2\times$ FPN upsampling decoder or dual-head FIDTM+density calibration; (2) \textit{Domain threshold sensitivity} after FishTrack23 fine-tuning, addressable with UIQM-adaptive $\tau_{\text{high}}$; (3) \textit{GPU-to-CPU LMDS overhead} ($414.5$~FPS forward vs.\ $36.5$~FPS end-to-end), addressable with GPU-native \texttt{max\_pool2d} LMDS and FP16 TensorRT on NVIDIA Jetson Orin, alongside end-to-end 3D FCNet training.
+
+\textbf{Conclusion.} Across four phases, this BTP progressed from optical image enhancement and NIOT zero-collapse debugging ($0.00\to 2.72$) to proving Gaussian density-map collapse and building a 4-stage FCNet-FIDTM MOT pipeline ($3.90$ MAE / $74.53\%$ F1 on Underwater24; $-60.9\%$ low-density IOCfish5K MAE; $68.65\%$ MOTA on 300-frame MOT; $-93.7\%$ NIOT video error), resolving occlusion drift with point-adapted OC-SORT and OA-SORT (up to $89.4\%$ HOTA, $68.54\%$ AssA, $1.00\times$ census), and validating transfer on FishTrack23 and 20 DeepFish habitats ($3.44\%$ error).
+
+\textbf{Acknowledgments.} We thank Dr.\ Clint Pazhayidam George, mentor Suyash, the Dept.\ of CSE, IIT Goa for DGX-1 A100 compute, and NIOT (MoES) for the Andaman reef ROV footage.
+
+% ==============================================================================
+% REFERENCES
+% ==============================================================================
+\renewcommand{\refname}{\small\bfseries\color{darknavy}References}
+\begin{thebibliography}{9}
+\scriptsize
+\setlength{\itemsep}{1pt}
+\bibitem{sun2023iocfish5k} G.\ Sun et al., ``Indiscernible object counting in underwater scenes,'' \textit{CVPR}, pp.\ 13791--13801, 2023.
+\bibitem{fcnet} S.\ Zhang et al., ``FCNet: Fish counting network for underwater dense schooling scenes,'' Underwater24 benchmark.
+\bibitem{liang2022fidtm} D.\ Liang et al., ``Focal inverse distance transform maps for crowd localization,'' \textit{IEEE Trans.\ Multimedia}, vol.\ 25, pp.\ 6040--6052, 2023.
+\bibitem{wen2021stnnet} L.\ Wen et al., ``Detection, tracking, and counting meets drones in crowds,'' \textit{CVPR}, pp.\ 7812--7821, 2021.
+\bibitem{zhang2022bytetrack} Y.\ Zhang et al., ``ByteTrack: Multi-object tracking by associating every detection box,'' \textit{ECCV}, pp.\ 1--21, 2022.
+\bibitem{cao2023ocsort} J.\ Cao et al., ``Observation-centric SORT: Rethinking SORT for robust multi-object tracking,'' \textit{CVPR}, pp.\ 9686--9696, 2023.
+\bibitem{li2026oasort} X.\ Li et al., ``OA-SORT: Occlusion-aware SORT for multi-object tracking,'' \textit{CVPR}, 2026.
+\bibitem{kay2024fishtrack23} J.\ Kay et al., ``FishTrack23: An ensemble underwater dataset for fish detection and tracking,'' \textit{WACV}, 2024.
+\bibitem{saleh2020deepfish} A.\ Saleh et al., ``A realistic fish-habitat dataset to evaluate algorithms for underwater visual analysis,'' \textit{Scientific Reports}, vol.\ 10, 2020.
+\end{thebibliography}
+
+\end{document}

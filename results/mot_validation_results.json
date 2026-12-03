@@ -1,0 +1,45 @@
+{
+  "metadata": {
+    "video": "/Users/harshiniinta/Desktop/BTP/spam/iocfish5k_yt_source_clip.mp4",
+    "total_frames": 300,
+    "fps": 30.0,
+    "ground_truth_fish_count": 22,
+    "match_distance_threshold_px": 48.0
+  },
+  "fcnet_fidtm": {
+    "generated_track_ids": 33,
+    "HOTA": 47.76244134557868,
+    "IDF1": 45.43981481481482,
+    "MOTA": 68.65284974093264,
+    "ID_Precision": 44.67455621301775,
+    "ID_Recall": 46.231747527084316,
+    "ID_Switches": 241,
+    "Fragmentations": 71,
+    "Mostly_Tracked": 16,
+    "Partially_Tracked": 6,
+    "Mostly_Lost": 0,
+    "Total_GT_Tracks": 22,
+    "Total_GT_Detections": 4246,
+    "Total_Pred_Detections": 4394,
+    "DetA": 77.5950668036999,
+    "AssA": 29.399430882132695
+  },
+  "fcnet_gaussian": {
+    "generated_track_ids": 59,
+    "HOTA": 26.553962630304905,
+    "IDF1": 28.50017199862401,
+    "MOTA": 0.0,
+    "ID_Precision": 22.446491465727444,
+    "ID_Recall": 39.02496467263307,
+    "ID_Switches": 361,
+    "Fragmentations": 124,
+    "Mostly_Tracked": 14,
+    "Partially_Tracked": 8,
+    "Mostly_Lost": 0,
+    "Total_GT_Tracks": 22,
+    "Total_GT_Detections": 4246,
+    "Total_Pred_Detections": 7382,
+    "DetA": 42.43018128368447,
+    "AssA": 16.6181927590011
+  }
+}

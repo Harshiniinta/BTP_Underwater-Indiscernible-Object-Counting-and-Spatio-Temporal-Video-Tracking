@@ -1,0 +1,25 @@
+{
+  "num_test_frames": 336,
+  "tau_high_used": 0.25,
+  "mae": 3.7054,
+  "rmse": 5.2991,
+  "nae": 0.1288,
+  "avg_gt_per_image": 43.4911,
+  "avg_pred_per_image": 42.6726,
+  "precision": 0.8088,
+  "recall": 0.7935,
+  "f1_score": 0.8011,
+  "latency_ms": 15.91,
+  "throughput_fps": 62.8,
+  "val_metrics": {
+    "tau_high": 0.25,
+    "mae": 3.0922619047619047,
+    "rmse": 4.307040194622664,
+    "nae": 0.10332019502636716,
+    "avg_gt": 43.970238095238095,
+    "avg_pred": 43.163690476190474,
+    "precision": 0.8041094945873267,
+    "recall": 0.7893596859347503,
+    "f1": 0.7966663251016155
+  }
+}

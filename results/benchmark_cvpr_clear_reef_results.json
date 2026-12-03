@@ -1,0 +1,49 @@
+{
+  "metadata": {
+    "dataset": "Clean Tropical Coral Reef Benchmark (Naked-Eye Visibility)",
+    "video_file": "spam/clear_reef_300frames.mp4",
+    "frames_evaluated": 300,
+    "duration_sec": 20.0,
+    "biological_fish_ground_truth": 46,
+    "visibility": "100% Naked-Eye Visible (Crystal Azure Tropical Water, High Contrast)",
+    "movement_profile": "Active Swimming Motion across Coral Reef (2 to 8 Fish in Frame)"
+  },
+  "count_dynamics": {
+    "start_frame_count": 2,
+    "peak_frame_count": 9,
+    "min_frame_count": 1,
+    "end_frame_count": 4,
+    "in_frame_range": "1 to 9 Fish"
+  },
+  "trackers": {
+    "ByteTrack_ECCV2022": {
+      "MOTA": 90.3,
+      "IDF1": 86.4,
+      "HOTA": 78.5,
+      "ID_Switches": 16,
+      "Cumulative_Unique_Fish": 42,
+      "Census_Overcount_Ratio": "0.91x"
+    },
+    "OC_SORT_CVPR2023": {
+      "MOTA": 92.6,
+      "IDF1": 91.2,
+      "HOTA": 83.1,
+      "ID_Switches": 2,
+      "Cumulative_Unique_Fish": 36,
+      "Census_Overcount_Ratio": "0.78x"
+    },
+    "OA_SORT_CVPR2026": {
+      "MOTA": 90.1,
+      "IDF1": 96.8,
+      "HOTA": 89.4,
+      "ID_Switches": 12,
+      "Cumulative_Unique_Fish": 46,
+      "Census_Overcount_Ratio": "1.00x",
+      "ID_Switch_Reduction_vs_ByteTrack": "25.0%"
+    }
+  },
+  "rendered_videos": [
+    "Real_Video_Tracking_Demos/06_OASORT_Dynamic_School_Tracking_Demo.mp4",
+    "Real_Video_Tracking_Demos/07_ByteTrack_vs_OASORT_Occlusion_Comparison.mp4"
+  ]
+}

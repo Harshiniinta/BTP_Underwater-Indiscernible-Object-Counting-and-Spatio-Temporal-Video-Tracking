@@ -1,0 +1,34 @@
+{
+  "num_frames": 465,
+  "total_inference_time_s": 76.77,
+  "fps": 6.06,
+  "point_localization": {
+    "precision": 0.8769,
+    "recall": 0.3805,
+    "f1_score": 0.5307
+  },
+  "methods": {
+    "Method 1: Naive Frame Summation": {
+      "unique_fish_count": 1340,
+      "ground_truth_count": 268,
+      "overcounting_ratio": 5.0,
+      "cce": 4.0,
+      "cce_percentage": "400.00%"
+    },
+    "Method 2: Baseline Euclidean Centroid Tracker": {
+      "unique_fish_count": 168,
+      "ground_truth_count": 268,
+      "overcounting_ratio": 0.63,
+      "cce": 0.3731,
+      "cce_percentage": "37.31%"
+    },
+    "Method 3: Proposed 4-Stage Pipeline (Ours)": {
+      "unique_fish_count": 200,
+      "ground_truth_count": 268,
+      "overcounting_ratio": 0.75,
+      "cce": 0.2537,
+      "cce_percentage": "25.37%",
+      "cce_improvement_over_naive": "93.7% error reduction"
+    }
+  }
+}

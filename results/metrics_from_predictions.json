@@ -1,0 +1,15 @@
+{
+  "num_test_frames": 357,
+  "total_gt_fish": 962,
+  "total_pred_fish": 1132,
+  "avg_gt_per_frame": 2.695,
+  "avg_pred_per_frame": 3.171,
+  "mae": 3.232,
+  "rmse": 6.659,
+  "nae": 1.224,
+  "precision": 0.3127,
+  "recall": 0.3680,
+  "f1_score": 0.3381,
+  "mean_latency_ms": 20.49,
+  "throughput_fps": 48.8
+}

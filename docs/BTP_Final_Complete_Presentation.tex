@@ -1,0 +1,982 @@
+\documentclass[aspectratio=169,9pt]{beamer}
+
+% ==============================================================================
+% CLEAN ACADEMIC BEAMER THEME (MATCHING TRACKING DECK PALETTE)
+% ==============================================================================
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=8mm, text margin right=8mm}
+
+% Brand & Card Palette
+\definecolor{HeaderBlue}{RGB}{21, 96, 189}     % #1560BD Top Banner Blue
+\definecolor{DeepNavy}{RGB}{11, 45, 92}        % #0B2D5C Title Banner & Dark Accent
+\definecolor{FootLeft}{RGB}{21, 82, 156}       % #15529C Left Footer Segment
+\definecolor{FootRight}{RGB}{11, 42, 82}       % #0B2A52 Right Footer Segment
+\definecolor{CardBorder}{RGB}{203, 213, 225}   % #CBD5E1 Subtle Card Border
+\definecolor{CardHeadBg}{RGB}{248, 250, 252}   % #F8FAFC Split-Card Header Strip
+\definecolor{FormulaBg}{RGB}{238, 245, 253}    % #EEF5FD Formula / Takeaway Fill
+\definecolor{FormulaBorder}{RGB}{180, 206, 236}% #B4CEEC Formula / Takeaway Border
+\definecolor{TableHeadBg}{RGB}{244, 247, 251}  % #F4F7FB Table Header Row
+\definecolor{TableAltBg}{RGB}{235, 243, 252}   % #EBF3FC Alternating Table Row
+\definecolor{RowGreenBg}{RGB}{228, 245, 236}   % #E4F5EC Highlighted Winner Row
+\definecolor{SlateDark}{RGB}{30, 41, 59}       % #1E293B Body Ink
+\definecolor{MutedGrey}{RGB}{100, 116, 139}    % #64748B Captions & Subtitles
+\definecolor{OkGreen}{RGB}{13, 148, 94}        % #0D945E Emerald Green
+\definecolor{AlertRed}{RGB}{220, 38, 38}       % #DC2626 Crimson Red
+\definecolor{AmberOrange}{RGB}{217, 119, 6}    % #D97706 Amber Accent
+
+\setbeamercolor{normal text}{fg=SlateDark, bg=white}
+\setbeamercolor{structure}{fg=HeaderBlue}
+\setbeamercolor{itemize item}{fg=HeaderBlue}
+\setbeamertemplate{itemize item}{\scriptsize\raise1.2pt\hbox{\donotcoloroutermaths$\blacksquare$}}
+
+% Top Frametitle Banner
+\setbeamercolor{frametitle}{bg=HeaderBlue, fg=white}
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip%
+  \begin{beamercolorbox}[wd=\paperwidth, ht=2.45em, dp=0.72em, leftskip=8mm, rightskip=8mm]{frametitle}%
+    {\fontsize{11.5pt}{13.5pt}\selectfont\bfseries\insertframetitle}%
+  \end{beamercolorbox}%
+}
+
+% Per-Slide Citation Macro for Footer (Format: Author et al., Conference)
+% No student name or roll number in footer per mentor feedback
+\newcommand{\currentcite}{}
+\newcommand{\slidecite}[1]{\gdef\currentcite{#1}}
+
+\setbeamercolor{footline left}{bg=FootLeft, fg=white}
+\setbeamercolor{footline right}{bg=FootRight, fg=white}
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+  \begin{beamercolorbox}[wd=.84\paperwidth, ht=2.35ex, dp=1.05ex, leftskip=8mm]{footline left}%
+    \ifx\currentcite\empty
+      \mbox{\fontsize{6.3pt}{7.2pt}\selectfont Underwater Indiscernible Counting \& Spatio-Temporal Video Tracking}%
+    \else
+      \mbox{\fontsize{6.3pt}{7.2pt}\selectfont\textbf{Ref:} \currentcite}%
+    \fi
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.16\paperwidth, ht=2.35ex, dp=1.05ex, rightskip=8mm]{footline right}%
+    \hfill\mbox{\fontsize{6.4pt}{7.2pt}\selectfont\bfseries \insertframenumber{} / \inserttotalframenumber}%
+  \end{beamercolorbox}}%
+  \vskip0pt%
+}
+
+% ==============================================================================
+% PACKAGES
+% ==============================================================================
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{colortbl}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\graphicspath{{./images/}}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins}
+
+% ==============================================================================
+% CARD & BOX MACROS
+% ==============================================================================
+\newcommand{\leadline}[1]{%
+  {\fontsize{8.3pt}{10.5pt}\selectfont\color{MutedGrey}#1}\par\vspace{2.0mm}%
+}
+
+\newtcolorbox{metriccard}[3][HeaderBlue]{%
+  enhanced,
+  equal height group=#2,
+  before skip=2pt, after skip=2pt,
+  colback=white,
+  colframe=CardBorder,
+  boxrule=0.55pt,
+  arc=1.6mm,
+  borderline west={3.4pt}{0pt}{#1},
+  left=3.8mm, right=3.2mm, top=2.2mm, bottom=2.2mm,
+  fontupper=\raggedright\fontsize{8.3pt}{10.8pt}\selectfont\color{SlateDark},
+  before upper={{\raggedright\fontsize{9.2pt}{11.2pt}\selectfont\bfseries\color{#1}#3}\par\vspace{1.4mm}}
+}
+
+\newtcolorbox{infocard}[2][HeaderBlue]{%
+  enhanced,
+  before skip=2pt, after skip=2pt,
+  colback=white,
+  colframe=CardBorder,
+  boxrule=0.55pt,
+  arc=1.6mm,
+  borderline west={3.4pt}{0pt}{#1},
+  left=3.8mm, right=3.2mm, top=2.1mm, bottom=2.1mm,
+  fontupper=\raggedright\fontsize{8.3pt}{10.8pt}\selectfont\color{SlateDark},
+  before upper={{\raggedright\fontsize{9.2pt}{11.2pt}\selectfont\bfseries\color{#1}#2}\par\vspace{1.3mm}}
+}
+
+\newtcolorbox{splitcard}[3][HeaderBlue]{%
+  enhanced,
+  equal height group=#2,
+  before skip=2pt, after skip=2pt,
+  colback=white,
+  colframe=CardBorder,
+  colbacktitle=CardHeadBg,
+  boxrule=0.55pt,
+  titlerule=0.5pt,
+  arc=1.8mm,
+  left=3.2mm, right=3.2mm, top=1.6mm, bottom=1.6mm,
+  toptitle=1.4mm, bottomtitle=1.3mm,
+  fonttitle=\raggedright\fontsize{8.4pt}{10.2pt}\selectfont\bfseries,
+  coltitle=#1,
+  title={#3},
+  fontupper=\raggedright\fontsize{8.0pt}{10.2pt}\selectfont\color{SlateDark}
+}
+
+\newtcolorbox{formulabox}[1][]{%
+  enhanced,
+  before skip=2pt, after skip=2pt,
+  colback=FormulaBg,
+  colframe=FormulaBorder,
+  boxrule=0.65pt,
+  arc=1.8mm,
+  left=3.5mm, right=3.5mm, top=2.0mm, bottom=2.0mm,
+  halign=center,
+  fontupper=\fontsize{10.2pt}{12.8pt}\selectfont\color{DeepNavy},
+  #1
+}
+
+\newtcolorbox{takeawaybox}{%
+  enhanced,
+  before skip=2pt, after skip=2pt,
+  colback=FormulaBg,
+  colframe=FormulaBorder,
+  boxrule=0.65pt,
+  arc=1.8mm,
+  left=3.8mm, right=3.8mm, top=1.9mm, bottom=1.9mm,
+  fontupper=\fontsize{8.3pt}{10.6pt}\selectfont\color{SlateDark}
+}
+
+\begin{document}
+
+% ==============================================================================
+% SLIDE 1: TITLE SLIDE
+% ==============================================================================
+\slidecite{}
+\begin{frame}
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[HeaderBlue] (current page.north west) rectangle ([yshift=-0.42cm]current page.north east);
+
+    \node[anchor=north, text width=14.6cm, align=center]
+      at ([yshift=-1.28cm]current page.north) {
+      {\bfseries\fontsize{22pt}{26.5pt}\selectfont\color{DeepNavy}
+        Underwater Indiscernible Counting}\par\vspace{2.2mm}
+      {\color{HeaderBlue}\rule{2.8cm}{1.6pt}}
+    };
+
+    \node[anchor=north, text width=13.5cm, align=center]
+      at ([yshift=-2.65cm]current page.north) {
+      {\bfseries\fontsize{11.5pt}{15pt}\selectfont\color{SlateDark}
+        Harshini Inta}\par\vspace{0.8mm}
+      {\fontsize{9.8pt}{13.6pt}\selectfont\color{SlateDark}
+        Guided By: Dr.\ Clint P.\ George\par
+        Special Thanks To : Suyash Shirodkar}
+    };
+
+    \node[anchor=north, text width=13.5cm, align=center]
+      at ([yshift=-4.32cm]current page.north) {
+      {\fontsize{9.6pt}{13.4pt}\selectfont\color{MutedGrey}
+        School of Computer Science and Engineering}\par
+      {\bfseries\fontsize{9.8pt}{13.6pt}\selectfont\color{HeaderBlue}
+        Indian Institute of Technology Goa}
+    };
+
+    \node[anchor=north] at ([yshift=-5.48cm]current page.north) {
+      \includegraphics[height=2.55cm]{iitgoa_logo_navy.png}
+    };
+  \end{tikzpicture}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 2: END-TO-END BTP PIPELINE
+% ==============================================================================
+\slidecite{}
+\begin{frame}{End-to-End BTP Pipeline}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.482\textwidth}
+      \begin{tcolorbox}[
+        enhanced, equal height group=phrow1,
+        colback=white, colframe=CardBorder, boxrule=0.65pt, arc=2.0mm,
+        borderline west={3.8pt}{0pt}{HeaderBlue},
+        left=4.5mm, right=4mm, top=4.5mm, bottom=4.5mm,
+        valign=center, fontupper=\raggedright
+      ]
+        {\fontsize{7.6pt}{9.5pt}\selectfont\bfseries\color{MutedGrey}PHASE 1}\par\vspace{1.2mm}
+        {\fontsize{10.8pt}{13.8pt}\selectfont\bfseries\color{HeaderBlue}Optical Restoration \& Gating}
+      \end{tcolorbox}
+    \end{column}
+    \hfill
+    \begin{column}{0.482\textwidth}
+      \begin{tcolorbox}[
+        enhanced, equal height group=phrow1,
+        colback=white, colframe=CardBorder, boxrule=0.65pt, arc=2.0mm,
+        borderline west={3.8pt}{0pt}{OkGreen},
+        left=4.5mm, right=4mm, top=4.5mm, bottom=4.5mm,
+        valign=center, fontupper=\raggedright
+      ]
+        {\fontsize{7.6pt}{9.5pt}\selectfont\bfseries\color{MutedGrey}PHASE 2}\par\vspace{1.2mm}
+        {\fontsize{10.8pt}{13.8pt}\selectfont\bfseries\color{OkGreen}FCNet-Gaussian vs.\ FCNet-FIDTM}
+      \end{tcolorbox}
+    \end{column}
+  \end{columns}
+
+  \vspace{4.0mm}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.482\textwidth}
+      \begin{tcolorbox}[
+        enhanced, equal height group=phrow2,
+        colback=white, colframe=CardBorder, boxrule=0.65pt, arc=2.0mm,
+        borderline west={3.8pt}{0pt}{AlertRed},
+        left=4.5mm, right=4mm, top=4.5mm, bottom=4.5mm,
+        valign=center, fontupper=\raggedright
+      ]
+        {\fontsize{7.6pt}{9.5pt}\selectfont\bfseries\color{MutedGrey}PHASE 3}\par\vspace{1.2mm}
+        {\fontsize{10.8pt}{13.8pt}\selectfont\bfseries\color{AlertRed}ByteTrack}
+      \end{tcolorbox}
+    \end{column}
+    \hfill
+    \begin{column}{0.482\textwidth}
+      \begin{tcolorbox}[
+        enhanced, equal height group=phrow2,
+        colback=white, colframe=CardBorder, boxrule=0.65pt, arc=2.0mm,
+        borderline west={3.8pt}{0pt}{DeepNavy},
+        left=4.5mm, right=4mm, top=4.5mm, bottom=4.5mm,
+        valign=center, fontupper=\raggedright
+      ]
+        {\fontsize{7.6pt}{9.5pt}\selectfont\bfseries\color{MutedGrey}PHASE 4}\par\vspace{1.2mm}
+        {\fontsize{10.8pt}{13.8pt}\selectfont\bfseries\color{DeepNavy}OC-SORT \& OA-SORT}
+      \end{tcolorbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 3: PROBLEM & MOTIVATION — WHY COUNTING FISH UNDERWATER IS HARD
+% ==============================================================================
+\slidecite{Sun et al., CVPR 2023}
+\begin{frame}[t]{Why counting fish underwater is hard}
+  \vspace{3.5mm}
+  {\fontsize{8.0pt}{10pt}\selectfont\bfseries\color{HeaderBlue} PROBLEM \& MOTIVATION}\par\vspace{2.8mm}
+
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.482\textwidth}
+      \begin{tcolorbox}[
+        enhanced, equal height group=hardrow1,
+        before skip=0pt, after skip=0pt,
+        colback=white, colframe=CardBorder, colbacktitle=CardHeadBg,
+        boxrule=0.65pt, titlerule=0.55pt, arc=2.2mm,
+        left=3.8mm, right=3.8mm, top=2.1mm, bottom=2.3mm,
+        toptitle=1.7mm, bottomtitle=1.6mm,
+        fonttitle=\raggedright\fontsize{9.8pt}{11.8pt}\selectfont\bfseries,
+        coltitle=AlertRed,
+        title={1 Fish blend into coral},
+        fontupper=\raggedright\fontsize{8.9pt}{12.0pt}\selectfont\color{SlateDark}
+      ]
+        Fish share the colour and pattern of the reef, making their outlines very hard to spot.
+      \end{tcolorbox}
+    \end{column}
+    \hfill
+    \begin{column}{0.482\textwidth}
+      \begin{tcolorbox}[
+        enhanced, equal height group=hardrow1,
+        before skip=0pt, after skip=0pt,
+        colback=white, colframe=CardBorder, colbacktitle=CardHeadBg,
+        boxrule=0.65pt, titlerule=0.55pt, arc=2.2mm,
+        left=3.8mm, right=3.8mm, top=2.1mm, bottom=2.3mm,
+        toptitle=1.7mm, bottomtitle=1.6mm,
+        fonttitle=\raggedright\fontsize{9.8pt}{11.8pt}\selectfont\bfseries,
+        coltitle=AlertRed,
+        title={2 Deep water loses red colour},
+        fontupper=\raggedright\fontsize{8.9pt}{12.0pt}\selectfont\color{SlateDark}
+      ]
+        Ocean water washes out red light first, turning underwater photos dull blue or green.
+      \end{tcolorbox}
+    \end{column}
+  \end{columns}
+
+  \vspace{2.6mm}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.482\textwidth}
+      \begin{tcolorbox}[
+        enhanced,
+        before skip=0pt, after skip=0pt,
+        colback=white, colframe=CardBorder, colbacktitle=CardHeadBg,
+        boxrule=0.65pt, titlerule=0.55pt, arc=2.2mm,
+        left=3.8mm, right=3.8mm, top=2.1mm, bottom=2.3mm,
+        toptitle=1.7mm, bottomtitle=1.6mm,
+        fonttitle=\raggedright\fontsize{9.8pt}{11.8pt}\selectfont\bfseries,
+        coltitle=AlertRed,
+        title={3 Murky \& foggy water},
+        fontupper=\raggedright\fontsize{8.9pt}{12.0pt}\selectfont\color{SlateDark}
+      ]
+        Floating dust makes the water hazy like fog.
+      \end{tcolorbox}
+    \end{column}
+    \hfill
+    \begin{column}{0.482\textwidth}
+      \begin{tcolorbox}[
+        enhanced,
+        before skip=0pt, after skip=0pt,
+        colback=white, colframe=CardBorder, colbacktitle=CardHeadBg,
+        boxrule=0.65pt, titlerule=0.55pt, arc=2.2mm,
+        left=3.8mm, right=3.8mm, top=2.1mm, bottom=2.3mm,
+        toptitle=1.7mm, bottomtitle=1.6mm,
+        fonttitle=\raggedright\fontsize{9.8pt}{11.8pt}\selectfont\bfseries,
+        coltitle=AlertRed,
+        title={4 Grainy video \& crowded schools},
+        fontupper=\raggedright\fontsize{8.9pt}{12.0pt}\selectfont\color{SlateDark}
+      ]
+        Dim underwater light makes images grainy, and large groups pack hundreds of overlapping fish into one frame.
+      \end{tcolorbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 4: PHASE 1 — OPTICAL ENHANCEMENT & UIQM GATING (CONCISE VISUAL + RULE)
+% ==============================================================================
+\slidecite{Ancuti et al., IEEE TIP 2018 \ $\bullet$ \ Panetta et al., IEEE JOE 2016}
+\begin{frame}{Phase 1: Optical Restoration \& Quality Gating}
+  \begin{formulabox}
+    $I_R^{\text{comp}} = I_R + \alpha(\bar{I}_G - \bar{I}_R)$ \quad $+\quad$ {\small CIE $L^*a^*b^*$ CLAHE on brightness channel $L^*$}
+  \end{formulabox}
+
+  \vspace{1.8mm}
+  \begin{columns}[c, onlytextwidth]
+    \begin{column}{0.485\textwidth}
+      \centering
+      \includegraphics[width=\linewidth, height=0.45\textheight, keepaspectratio]{fcnet_qualitative.jpg}\\[2pt]
+      {\scriptsize\bfseries\color{AlertRed}Clear Water (Underwater24):} {\scriptsize\color{MutedGrey}CLAHE amplifies grain}
+    \end{column}
+    \hfill
+    \begin{column}{0.485\textwidth}
+      \centering
+      \includegraphics[width=\linewidth, height=0.45\textheight, keepaspectratio]{niot_qualitative_stacked.jpg}\\[2pt]
+      {\scriptsize\bfseries\color{OkGreen}Murky Water (NIOT ROV):} {\scriptsize\color{MutedGrey}restores true fish contrast}
+    \end{column}
+  \end{columns}
+
+  \vspace{1.8mm}
+  \begin{takeawaybox}
+    \textbf{UIQM Gating Rule:} Check image quality first --- apply enhancement \textbf{only on murky frames} and bypass clear water.
+  \end{takeawaybox}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 5: PHASE 1 — OPTICAL RESTORATION NUMERICAL RESULTS
+% ==============================================================================
+\slidecite{Ancuti et al., IEEE TIP 2018 \ $\bullet$ \ Wang et al., Comp.\ Electron.\ Agric.\ 2025}
+\begin{frame}{Optical Restoration Results: Clear vs.\ Murky Water}
+  \begin{center}
+  \renewcommand{\arraystretch}{1.58}
+  \resizebox{0.92\textwidth}{!}{%
+  \begin{tabular}{@{}llcc@{}}
+    \toprule
+    \rowcolor{TableHeadBg}
+    \textbf{\color{HeaderBlue}Dataset \& Water Type} & \textbf{\color{HeaderBlue}Input Mode} & \textbf{\color{HeaderBlue}MAE $\downarrow$} & \textbf{\color{HeaderBlue}RMSE $\downarrow$} \\
+    \midrule
+    \multirow{2}{*}{\shortstack[l]{\textbf{Underwater24} {\scriptsize(FCNet Benchmark)}\\{\scriptsize Clear water, $600\times 450$}}}
+      & \cellcolor{RowGreenBg}\textbf{Original (Unenhanced)} & \cellcolor{RowGreenBg}\textbf{\color{OkGreen}3.81} & \cellcolor{RowGreenBg}\textbf{\color{OkGreen}5.58} \\
+      & Enhanced (Red Comp + CLAHE) & 4.70 & 6.60 \\
+    \midrule
+    \multirow{2}{*}{\shortstack[l]{\textbf{Combined Fish}\\{\scriptsize Murky water, $1920\times 1080$}}}
+      & Original (Unenhanced) & 7.23 & 16.39 \\
+      & \cellcolor{RowGreenBg}\textbf{Enhanced (Red Comp + CLAHE)} & \cellcolor{RowGreenBg}\textbf{\color{OkGreen}7.11} & \cellcolor{RowGreenBg}\textbf{\color{OkGreen}16.33} \\
+    \bottomrule
+  \end{tabular}}
+  \end{center}
+
+  \vspace{2.5mm}
+  \begin{takeawaybox}
+    \textbf{Inference Speed Trade-off:} CPU restoration adds \textbf{16.8\,ms} (720p) to \textbf{33.5\,ms} (1080p) per frame vs.\ \textbf{2.41\,ms} GPU model forward --- so we run quality checks on downsampled frames and skip enhancement on clear water.
+  \end{takeawaybox}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 6: PHASE 1 — BASELINE COUNTING MODEL: HOW FCNET WORKS
+% ==============================================================================
+\slidecite{Wang et al., Comp.\ Electron.\ Agric.\ 2025}
+\begin{frame}{Baseline Counting Model: FCNet (Fish Counting Network)}
+  \begin{center}
+    \includegraphics[width=0.84\textwidth, height=0.35\textheight, keepaspectratio]{fcnet_arch.png}
+  \end{center}
+
+  \vspace{2mm}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.318\textwidth}
+      \begin{metriccard}[HeaderBlue]{fcn1}{1. Density Map}
+        Predicts a brightness heatmap; summing all pixels gives the frame count.
+      \end{metriccard}
+    \end{column}
+    \hfill
+    \begin{column}{0.318\textwidth}
+      \begin{metriccard}[OkGreen]{fcn1}{2. CIEM {\normalfont\scriptsize(Clutter Filter)}}
+        Runs 3 parallel multi-scale filters (\texttt{MSF}) to boost fish signals and suppress coral/haze clutter.\\[2pt]
+        {\scriptsize\color{MutedGrey}\textit{Counting Information Enhancement Module}}
+      \end{metriccard}
+    \end{column}
+    \hfill
+    \begin{column}{0.318\textwidth}
+      \begin{metriccard}[DeepNavy]{fcn1}{3. FSM {\normalfont\scriptsize(Multi-Scale)}}
+        \textit{Feature Supplement:} fuses fine and wide features for tiny and large fish.
+      \end{metriccard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 7: PHASE 2 — GAUSSIAN BLOBS VS. SHARP FIDTM PEAKS (1 CRISP VISUAL SLIDE)
+% ==============================================================================
+\slidecite{Liang et al., IEEE TMM 2023}
+\begin{frame}{Phase 2: Gaussian Density Maps vs.\ Sharp FIDTM Peaks}
+  \begin{center}
+    \includegraphics[width=0.90\textwidth, height=0.71\textheight, keepaspectratio]{conventional_vs_fidtm_fish.png}\\[4pt]
+    {\footnotesize\bfseries\color{HeaderBlue}FIDTM} {\footnotesize\color{SlateDark}= Focal Inverse Distance Transform Maps \quad $\bullet$ \quad Sharp peaks keep nearby fish centers separable}
+  \end{center}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 10: PHASE 2 — COMPLETE STATIC COUNTING BENCHMARK TABLE
+% ==============================================================================
+\slidecite{Wang et al., Comp.\ Electron.\ Agric.\ 2025 \ $\bullet$ \ Liang et al., IEEE TMM 2023 \ $\bullet$ \ Sun et al., CVPR 2023}
+\begin{frame}{Empirical Validation: FCNet (Gaussian) vs.\ FCNet (FIDTM)}
+  \begin{center}
+  \renewcommand{\arraystretch}{1.58}
+  \resizebox{0.98\textwidth}{!}{%
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \rowcolor{TableHeadBg}
+    & \multicolumn{2}{c}{\textbf{\color{HeaderBlue}Underwater24 (336 Test, 100 Epochs)}} & \multicolumn{2}{c}{\textbf{\color{HeaderBlue}IOCfish5K (2,000 Test, 200 Epochs)}} \\
+    \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+    \rowcolor{TableHeadBg}
+    \textbf{\color{HeaderBlue}Evaluation Metric} & \textbf{FCNet (Gaussian)} & \textbf{\color{OkGreen}FCNet (FIDTM)} & \textbf{FCNet (Gaussian)} & \textbf{\color{OkGreen}FCNet (FIDTM)} \\
+    \midrule
+    Target Output & Blurry Density Map & \textbf{Sharp $(x,y)$ Peaks} & Blurry Density Map & \textbf{Sharp $(x,y)$ Peaks} \\
+    \rowcolor{TableAltBg}
+    Overall MAE $\downarrow$ & 4.20 & \textbf{\color{OkGreen}3.90} & \textbf{25.58} & 43.07 \\
+    Low-Density MAE {\scriptsize($<30$ fish)} $\downarrow$ & 3.39 & \textbf{\color{OkGreen}2.43} & 11.75 & \textbf{\color{OkGreen}4.60} \\
+    \rowcolor{TableAltBg}
+    Medium-Density MAE {\scriptsize($30$--$100$ fish)} $\downarrow$ & \textbf{4.31} & 4.79 & \textbf{13.15} & 13.27 \\
+    High-Density MAE {\scriptsize($>100$ fish)} $\downarrow$ & 10.54 & \textbf{\color{OkGreen}8.19} & \textbf{49.97} & 107.09 \\
+    \bottomrule
+  \end{tabular}}
+  \end{center}
+
+  \vspace{2.5mm}
+  \begin{takeawaybox}
+    \textbf{Inference Speed Trade-off:} CPU restoration adds \textbf{16.8\,ms} (720p) to \textbf{33.5\,ms} (1080p) per frame vs.\ \textbf{2.41\,ms} GPU model forward --- so we run quality checks on downsampled frames and skip enhancement on clear water.
+  \end{takeawaybox}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 9: WHY BOTH RESULTS MAKE SENSE (COUNTING VS. TRACKING TRADE-OFF)
+% ==============================================================================
+\slidecite{Wang et al., COMPAG 2025 \ $\bullet$ \ Liang et al., IEEE TMM 2023 \ $\bullet$ \ Sun et al., CVPR 2023}
+\begin{frame}{Why FIDTM Wins for Tracking --- Even When Gaussian Wins Dense Count}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.485\textwidth}
+      \begin{metriccard}[AmberOrange]{tradeoff1}{Why Gaussian Wins Dense Counting}
+        $\bullet$ Gaussian counts by \textbf{summing total brightness} over the whole heatmap.\\[5pt]
+        $\bullet$ When tiny fish merge into one blurry cloud, \textbf{total brightness still estimates the count} --- even though individual fish positions are lost.
+      \end{metriccard}
+    \end{column}
+    \hfill
+    \begin{column}{0.485\textwidth}
+      \begin{metriccard}[OkGreen]{tradeoff1}{Why FIDTM Wins Video Tracking}
+        $\bullet$ FIDTM marks \textbf{each fish as a sharp, separate $(x, y)$ dot} instead of a blurry cloud.\\[5pt]
+        $\bullet$ Trackers need \textbf{individual coordinates} to link the same fish across frames and avoid double-counting.
+      \end{metriccard}
+    \end{column}
+  \end{columns}
+
+  \vspace{4mm}
+  \begin{takeawaybox}
+    \textbf{Key Distinction:} \textbf{Gaussian} only estimates \emph{how many fish} are in a dense cloud; \textbf{FIDTM} tells us \emph{where each fish is} --- which is essential for tracking.
+  \end{takeawaybox}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 10: MOVING TO VIDEO TRACKING — 4-STEP REAL-TIME FLOW
+% ==============================================================================
+\slidecite{Liang et al., IEEE TMM 2023 \ $\bullet$ \ Zhang et al., ECCV 2022}
+\begin{frame}{Moving to Video Tracking: Counting Each Fish Only Once}
+  \begin{center}
+  \resizebox{0.98\textwidth}{!}{%
+  \begin{tikzpicture}[
+    st/.style={draw=CardBorder, fill=CardHeadBg, rounded corners=4pt, line width=0.9pt, minimum height=2.10cm, text width=3.20cm, align=center, font=\footnotesize},
+    arr/.style={-{Stealth[length=2.6mm]}, line width=1.2pt, color=DeepNavy}
+  ]
+    \node[st, draw=HeaderBlue] (s1) {\textbf{\color{HeaderBlue}1. Clean Frame}\\[3pt]UIQM-gated restoration\\only if water is murky};
+    \node[st, draw=HeaderBlue, right=0.4cm of s1] (s2) {\textbf{\color{HeaderBlue}2. Sharp Heatmap}\\[3pt]FCNet + FIDTM highlights\\every fish center};
+    \node[st, draw=HeaderBlue, right=0.4cm of s2] (s3) {\textbf{\color{HeaderBlue}3. Pick $(x, y)$ Dots}\\[3pt]Local maxima (LMDS);\\oval mask skips tail/fin};
+    \node[st, draw=OkGreen, line width=1.2pt, right=0.4cm of s3] (s4) {\textbf{\color{OkGreen}4. ByteTrack (Fish IDs)}\\[3pt]Link $(x,y)$ dots across\\frames for \textbf{unique count}};
+    \draw[arr] (s1) -- (s2);
+    \draw[arr] (s2) -- (s3);
+    \draw[arr] (s3) -- (s4);
+  \end{tikzpicture}}\\[4pt]
+  {\scriptsize\color{MutedGrey}\textbf{LMDS} = Local Maxima Detection Strategy}
+  \end{center}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 11: HOW BYTETRACK WORKS (MERGED, CONCISE 2-ROUND FLOW)
+% ==============================================================================
+\slidecite{Kalman, J.\ Basic Eng.\ 1960 \ $\bullet$ \ Zhang et al., ECCV 2022}
+\begin{frame}{Phase 3: Point-Space ByteTrack \& Kalman Filter}
+  \leadline{Splits FIDTM peaks into Strong ($\ge 0.22$) and Faint ($0.08$--$0.22$), then associates with a linear Kalman filter:}
+
+  \vspace{0.5mm}
+  \begin{center}
+  \resizebox{0.96\textwidth}{!}{%
+  \begin{tikzpicture}[
+    st/.style={draw=CardBorder, fill=CardHeadBg, rounded corners=4pt, line width=0.9pt, minimum height=1.55cm, text width=4.15cm, align=center, font=\footnotesize},
+    arr/.style={-{Stealth[length=2.5mm]}, line width=1.2pt, color=DeepNavy}
+  ]
+    \node[st, draw=DeepNavy] (p1) {\textbf{\color{DeepNavy}1. Kalman Predict}\\[2pt]Predicts centre $\hat{z}_j$ \& velocity\\from $s_t=(x,y,v_x,v_y)^\top$};
+    \node[st, draw=HeaderBlue, right=0.50cm of p1] (p2) {\textbf{\color{HeaderBlue}2. Round 1: Strong Peaks}\\[2pt]Matches active tracks to high-\\score peaks ($\ge 0.22$) via $d_{ij}$};
+    \node[st, draw=OkGreen, line width=1.15pt, right=0.50cm of p2] (p3) {\textbf{\color{OkGreen}3. Round 2: Faint Rescue}\\[2pt]Unmatched tracks check faint\\peaks ($0.08$--$0.22$) to survive};
+    \draw[arr] (p1) -- (p2);
+    \draw[arr] (p2) -- (p3);
+  \end{tikzpicture}}
+  \end{center}
+
+  \vspace{1.0mm}
+  \begin{formulabox}
+    \raggedright\fontsize{8.0pt}{10.8pt}\selectfont
+    \textbf{Kalman State \& Distance:} $s_t = (x, y, v_x, v_y)^\top$, \quad $d_{ij} = \|z_i - \hat{z}_j\|_2 < d_{\max}$ \quad {\scriptsize($P$: uncertainty, $Q$: process noise, $K_t$: Kalman gain)}\\[2pt]
+    \textbf{Predict:} $s_{t|t-1} = F s_{t-1|t-1}$, \quad $P_{t|t-1} = F P_{t-1|t-1} F^\top + Q$\\[2pt]
+    \textbf{Update:} $s_{t|t} = s_{t|t-1} + K_t (z_t - H s_{t|t-1})$, \quad $P_{t|t} = (I - K_t H) P_{t|t-1}$
+  \end{formulabox}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 13: BYTETRACK VIDEO RESULTS ON FIDTM POINTS (100% COMPLETE TABLE)
+% ==============================================================================
+\slidecite{Zhang et al., ECCV 2022 \ $\bullet$ \ Sun et al., CVPR 2023}
+\begin{frame}{ByteTrack Video Results: Gaussian vs.\ FIDTM Front End}
+  \leadline{\textbf{\color{HeaderBlue}IOCfish5K Reef Video} \ (300 Frames @ 30 FPS $\bullet$ Ground Truth = 22 Unique Fish)}
+
+  \begin{center}
+  \renewcommand{\arraystretch}{1.62}
+  \resizebox{0.96\textwidth}{!}{%
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \rowcolor{TableHeadBg}
+    \textbf{\color{HeaderBlue}Counting Front End + Stage-4 ByteTrack} & \textbf{\color{HeaderBlue}HOTA $\uparrow$} & \textbf{\color{HeaderBlue}IDF1 $\uparrow$} & \textbf{\color{HeaderBlue}ID Switches $\downarrow$} & \textbf{\color{HeaderBlue}Unique Fish IDs $\downarrow$} \\
+    \midrule
+    FCNet (Gaussian) + ByteTrack & 26.55\% & 28.50\% & 361 & {\color{AlertRed}59 IDs} \\
+    \rowcolor{RowGreenBg}
+    \textbf{FCNet (FIDTM) + ByteTrack} & \textbf{\color{OkGreen}47.76\%} & \textbf{\color{OkGreen}45.44\%} & \textbf{\color{OkGreen}241} & \textbf{\color{OkGreen}33 IDs} \\
+    \bottomrule
+  \end{tabular}}
+  \end{center}
+
+  \vspace{3.0mm}
+  \begin{takeawaybox}
+    \textbf{NIOT Andaman ROV Census (12 Clips, 396 True Fish):} Naive frame-by-frame summing overcounts \textbf{4,010 fish ($10.1\times$)}, whereas \textbf{FCNet (FIDTM) + ByteTrack} deduplicates to \textbf{463 unique fish} (rescuing 2,598 faint detections).
+  \end{takeawaybox}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 13: EVALUATION METRICS — FORMULAS & CORE DEFINITIONS
+% ==============================================================================
+\slidecite{Luiten et al., IJCV 2021 \ $\bullet$ \ Ristani et al., ECCV 2016}
+\begin{frame}{Tracking Evaluation Metrics: HOTA \& IDF1}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.485\textwidth}
+      \begin{formulabox}[equal height group=fboxes]
+        $\mathrm{HOTA} = \sqrt{\mathrm{DetA} \cdot \mathrm{AssA}}$\par\vspace{2pt}
+        {\fontsize{7.2pt}{9.3pt}\selectfont\color{SlateDark}
+        $\mathrm{DetA} = \frac{|\mathrm{TP}|}{|\mathrm{TP}| + |\mathrm{FP}| + |\mathrm{FN}|}$ \ {\scriptsize(detection accuracy)}\par\vspace{1.5pt}
+        $\mathrm{AssA} = \frac{1}{|\mathrm{TP}|}\sum_{c\in\mathrm{TP}}\frac{|\mathrm{TPA}(c)|}{|\mathrm{TPA}(c)| + |\mathrm{FPA}(c)| + |\mathrm{FNA}(c)|}$ \ {\scriptsize(ID association)}}
+      \end{formulabox}
+    \end{column}
+    \hfill
+    \begin{column}{0.485\textwidth}
+      \begin{formulabox}[equal height group=fboxes]
+        $\mathrm{IDF1} = \dfrac{2\,\mathrm{IDTP}}{2\,\mathrm{IDTP} + \mathrm{IDFP} + \mathrm{IDFN}}$\par\vspace{2pt}
+        {\fontsize{7.4pt}{9.5pt}\selectfont\color{SlateDark}\textbf{Identity $F_1$ Score:} harmonic-mean $F_1$ measuring how consistently each fish keeps its single correct ID from start to finish.}
+      \end{formulabox}
+    \end{column}
+  \end{columns}
+
+  \vspace{2.5mm}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.318\textwidth}
+      \begin{metriccard}[OkGreen]{idrow}{IDTP {\normalfont\scriptsize\color{MutedGrey}(True ID)}}
+        Frames where a real fish was matched \textbf{with its correct lifelong ID}.
+      \end{metriccard}
+    \end{column}
+    \hfill
+    \begin{column}{0.318\textwidth}
+      \begin{metriccard}[AlertRed]{idrow}{IDFP {\normalfont\scriptsize\color{MutedGrey}(Extra ID)}}
+        Frames where a false point or \textbf{wrong/duplicate ID} was assigned.
+      \end{metriccard}
+    \end{column}
+    \hfill
+    \begin{column}{0.318\textwidth}
+      \begin{metriccard}[AmberOrange]{idrow}{IDFN {\normalfont\scriptsize\color{MutedGrey}(Missed ID)}}
+        Frames where a real fish was missed \textbf{or carried the wrong ID}.
+      \end{metriccard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 14: BYTETRACK OCCLUSION FAILURE OBSERVED IN DEMO VIDEO
+% ==============================================================================
+\slidecite{Zhang et al., ECCV 2022}
+\begin{frame}{ByteTrack Failure Under Occlusion}
+  \begin{center}
+    {\fontsize{11pt}{15pt}\selectfont\color{SlateDark}
+      When we generated our tracking demo video, we observed that\par
+      \textbf{\color{AlertRed}ByteTrack fails under heavy coral and schooling occlusions.}}\par\vspace{7mm}
+    \begin{tcolorbox}[
+      enhanced, width=0.52\textwidth, halign=center,
+      colback=FormulaBg, colframe=FormulaBorder, boxrule=0.8pt, arc=2.2mm,
+      top=3.8mm, bottom=3.8mm
+    ]
+      {\fontsize{14pt}{18pt}\selectfont\bfseries\color{HeaderBlue} ByteTrack Demo Video}
+    \end{tcolorbox}
+  \end{center}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 15: WHERE BYTETRACK STILL FAILS UNDERWATER
+% ==============================================================================
+\slidecite{Zhang et al., ECCV 2022 \ $\bullet$ \ Cao et al., CVPR 2023}
+\begin{frame}{Where ByteTrack Still Fails Underwater}
+  \leadline{Two core failure modes appear when fish hide behind coral or cross paths in dense schools:}
+
+  \begin{columns}[c, onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      \centering
+      \resizebox{\linewidth}{!}{%
+      \begin{tikzpicture}[scale=0.86]
+        \fill[CardBorder!65, rounded corners=4pt] (3.1,-1.25) rectangle (5.5,1.45);
+        \node[font=\scriptsize\bfseries, text=SlateDark] at (4.3,1.12) {Coral Reef Block};
+        \draw[HeaderBlue, line width=1.5pt] (0,0.1) .. controls (1.5,0.4) and (2.4,0.5) .. (3.1,0.4);
+        \node[font=\scriptsize, text=HeaderBlue] at (1.5,-0.25) {visible swim path};
+        \draw[HeaderBlue, dashed, line width=1.3pt] (3.1,0.4) .. controls (3.9,0.2) and (4.6,-0.4) .. (5.5,-0.55);
+        \draw[HeaderBlue, line width=1.5pt] (5.5,-0.55) -- (8.0,-0.60);
+        \fill[HeaderBlue] (8.0,-0.60) circle (3pt) node[right=3pt, font=\scriptsize\bfseries] {Real Fish};
+
+        \draw[AlertRed, dashed, line width=1.5pt, -{Stealth[length=2.4mm]}] (3.1,0.4) -- (8.0,1.20);
+        \fill[AlertRed] (8.0,1.20) circle (3pt) node[right=3pt, font=\scriptsize\bfseries] {Kalman Guess};
+        \draw[AlertRed, <->, thick] (7.5,-0.48) -- (7.5,1.08) node[midway, left=2pt, font=\scriptsize\bfseries] {Missed! ($\rightarrow$ New ID)};
+      \end{tikzpicture}}
+    \end{column}
+    \hfill
+    \begin{column}{0.45\textwidth}
+      \begin{metriccard}[AlertRed]{btf1}{1. Coral Drift (Total Occlusion)}
+        Behind coral, linear Kalman shoots straight ahead. When the fish turns, ByteTrack misses it and spawns a duplicate ID.
+      \end{metriccard}
+      \vspace{2mm}
+      \begin{metriccard}[AmberOrange]{btf2}{2. Crossing Swaps (Crowded Schools)}
+        Matching by 2D distance alone swaps identities whenever neighbouring fish cross paths closely.
+      \end{metriccard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 16: KALMAN UNCERTAINTY GROWTH OVER 25 MISSED FRAMES
+% ==============================================================================
+\slidecite{Kalman, J.\ Basic Eng.\ 1960 \ $\bullet$ \ Zhang et al., ECCV 2022}
+\begin{frame}{Kalman Filter Uncertainty Growth Over 25 Occluded Frames}
+  \leadline{Measured positional uncertainty $\sigma_x = \sqrt{P_{0,0}}$ (in pixels) when a fish is hidden with no detections:}
+
+  \begin{center}
+  \renewcommand{\arraystretch}{1.48}
+  \resizebox{0.94\textwidth}{!}{%
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    \rowcolor{TableHeadBg}
+    \textbf{\color{HeaderBlue}Process Noise ($Q$ Scale)} & \textbf{\color{HeaderBlue}Frame 1} & \textbf{\color{HeaderBlue}Frame 5} & \textbf{\color{HeaderBlue}Frame 10} & \textbf{\color{HeaderBlue}Frame 15} & \textbf{\color{HeaderBlue}Frame 25} \\
+    \midrule
+    Small $Q$ ($0.25\times$) & 16.12 px & 79.13 px & 158.17 px & 237.25 px & 395.45 px \\
+    \rowcolor{TableAltBg}
+    Default $Q$ ($1.0\times$) & 16.13 px & 79.14 px & 158.24 px & 237.41 px & 395.92 px \\
+    Large $Q$ ($4.0\times$) & 16.13 px & 79.20 px & 158.51 px & 238.05 px & 397.78 px \\
+    \bottomrule
+  \end{tabular}}
+  \end{center}
+
+  \vspace{2.5mm}
+  \begin{takeawaybox}
+    \textbf{Why Tuning $Q$ Alone Isn't Enough:} Without observations, positional variance grows quadratically ($P_{0,0} \approx t^2 P_{2,2}$), reaching \textbf{396\,px} (over half the frame height) by Frame 25 regardless of $Q$ --- motivating shorter \texttt{max\_age} or \textbf{ORU}.
+  \end{takeawaybox}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 17: IMPROVING BYTETRACK VIA HYPERPARAMETER TUNING & MULTI-SEED CHECK
+% ==============================================================================
+\slidecite{Zhang et al., ECCV 2022}
+\begin{frame}{Improving ByteTrack: Hyperparameter Sweep \& Multi-Seed Check}
+  \leadline{Before switching trackers, we tuned \texttt{ByteTrack} (\texttt{max\_age}, \texttt{d\_max}, $Q$) on the 240f \texttt{IOCfish5K} clip (5 jitter seeds):}
+
+  \begin{center}
+  \renewcommand{\arraystretch}{1.48}
+  \resizebox{0.97\textwidth}{!}{%
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    \rowcolor{TableHeadBg}
+    \textbf{\color{HeaderBlue}Baseline / Tuned Tracker} & \textbf{\color{HeaderBlue}HOTA $\uparrow$} & \textbf{\color{HeaderBlue}5-Seed HOTA (Mean $\pm$ Std)} & \textbf{\color{HeaderBlue}IDF1 $\uparrow$} & \textbf{\color{HeaderBlue}IDSW $\downarrow$} & \textbf{\color{HeaderBlue}Unique IDs} \\
+    \midrule
+    Euclidean Nearest-Neighbor & 31.48\% & {\scriptsize Deterministic (no KF)} & 21.39\% & 572 & 586 \\
+    ByteTrack Default {\scriptsize(\texttt{age=25, d=70, Q=1.0})} & 39.48\% & $35.29 \pm 1.37\%$ & 30.53\% & 574 & 72 \\
+    \rowcolor{RowGreenBg}
+    \textbf{ByteTrack Tuned {\scriptsize(\texttt{age=15, d=50, Q=2.0})}} & \textbf{\color{OkGreen}45.69\%} & \textbf{\color{OkGreen}$43.30 \pm 1.80\%$} & \textbf{\color{OkGreen}40.03\%} & \textbf{\color{OkGreen}479} & \textbf{\color{OkGreen}64} \\
+    \bottomrule
+  \end{tabular}}
+  \end{center}
+
+  \vspace{2.5mm}
+  \begin{takeawaybox}
+    \textbf{Takeaway:} Shorter \texttt{max\_age=15} prevents stale tracks from drifting to 396\,px and tighter \texttt{d\_max=50} cuts wrong grabs --- boosting ByteTrack by \textbf{$+$6.21\% HOTA} and \textbf{$+$9.50\% IDF1} across all 5 seeds.
+  \end{takeawaybox}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 18: OUR PIPELINE (TRACKER BENCHMARK ARCHITECTURE)
+% ==============================================================================
+\slidecite{Cao et al., CVPR 2023 \ $\bullet$ \ Li et al., CVPR 2026 \ $\bullet$ \ Luiten et al., IJCV 2021}
+\begin{frame}{Our Pipeline}
+  \begin{center}
+  \resizebox{0.96\textwidth}{!}{%
+  \begin{tikzpicture}[
+    base/.style={draw=CardBorder, fill=CardHeadBg, rounded corners=3.5pt, line width=0.8pt, minimum height=1.65cm, text width=2.60cm, align=center, font=\footnotesize},
+    arr/.style={-{Stealth[length=2.3mm]}, line width=1.05pt, color=DeepNavy}
+  ]
+    \node[base] (v) {\textbf{Underwater}\\\textbf{video}\\[1pt]{\scriptsize frames}};
+    \node[base, right=0.55cm of v] (f) {\textbf{FCNet-FIDTM}\\[1pt]{\scriptsize density map}};
+    \node[base, right=0.55cm of f] (l) {\textbf{LMDS}\\[1pt]{\scriptsize local maxima $(x,y)$}};
+
+    \node[base, draw=AlertRed, fill=white, line width=1.0pt, above right=-0.10cm and 0.90cm of l] (b1) {\textbf{ByteTrack}\\[1pt]{\scriptsize baseline}};
+    \node[base, draw=OkGreen, fill=white, line width=1.0pt, below right=-0.10cm and 0.90cm of l] (b2) {\textbf{OA-SORT /}\\\textbf{OC-SORT}\\[1pt]{\scriptsize benchmark}};
+
+    \node[base, right=5.15cm of l] (m) {\textbf{Metrics}\\[2pt]{\footnotesize\bfseries HOTA}\\[-1pt]{\tiny\color{MutedGrey}Higher Order\\[-2pt]Tracking Accuracy}};
+
+    \draw[arr] (v) -- (f);
+    \draw[arr] (f) -- (l);
+    \draw[arr] (l.east) -- (b1.west);
+    \draw[arr] (l.east) -- (b2.west);
+    \draw[arr] (b1.east) -- ([yshift=3pt]m.west);
+    \draw[arr] (b2.east) -- ([yshift=-3pt]m.west);
+
+    \node[below=12pt, font=\footnotesize\bfseries, text=HeaderBlue] at ($(f.south)!0.5!(l.south)$) {Unchanged: our core contribution};
+  \end{tikzpicture}}
+  \end{center}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 17: PHASE 4 — UPGRADING THE TRACKER: OC-SORT VS OA-SORT
+% ==============================================================================
+\slidecite{Cao et al., CVPR 2023 \ $\bullet$ \ Li et al., CVPR 2026}
+\begin{frame}{Phase 4: Upgrading the Tracker --- OC-SORT vs.\ OA-SORT}
+  \begin{center}
+    {\footnotesize\color{SlateDark}\textbf{\color{HeaderBlue}OC-SORT} = Observation-Centric SORT \quad $\bullet$ \quad \textbf{\color{OkGreen}OA-SORT} = Occlusion-Aware SORT \quad {\scriptsize\color{MutedGrey}(SORT = Simple Online \& Realtime Tracking)}}\\[4pt]
+    \includegraphics[width=0.88\textwidth, height=0.52\textheight, keepaspectratio]{lastmeet_oc_vs_oa_glance.png}
+  \end{center}
+
+  \vspace{1mm}
+  \begin{takeawaybox}
+    \textbf{Zero Retraining:} Detector stays frozen --- \textbf{OC-SORT} bridges \textbf{time gaps} behind coral, while \textbf{OA-SORT} resolves \textbf{spatial crowding} in overlapping schools.
+  \end{takeawaybox}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 18: OC-SORT INTERNAL MODULES (ORU, OCM, OCR)
+% ==============================================================================
+\slidecite{Cao et al., CVPR 2023}
+\begin{frame}{OC-SORT Internal Modules (ORU, OCM, OCR)}
+  \begin{center}
+  \renewcommand{\arraystretch}{1.35}
+  \setlength{\tabcolsep}{7pt}
+  \fontsize{8.1}{10.5}\selectfont
+  \begin{tabular}{@{}p{0.29\textwidth}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.42\textwidth}@{}}
+    \toprule
+    \rowcolor{TableHeadBg}
+    \textbf{\color{HeaderBlue}Module} & \textbf{\color{AlertRed}Problem Fixed} & \textbf{\color{OkGreen}How It Works (Point-Space Formula)} \\
+    \midrule
+    \textbf{\color{HeaderBlue}ORU}\newline{\scriptsize Observation-Centric Re-Update} &
+    Broken Tracks\newline{\scriptsize\color{MutedGrey}(Kalman coral drift)} &
+    Linearly bridges $z_{j,a}\!\rightarrow\!z_{j,b}$ with $\bar{v}=\frac{z_{j,b}-z_{j,a}}{b-a}$, $\tilde{z}_t=z_{j,a}+(t-a)\bar{v}$, resetting drifted Kalman variance. \\
+    \rowcolor{TableAltBg}
+    \textbf{\color{OkGreen}OCM}\newline{\scriptsize Observation-Centric Momentum} &
+    ID Switches\newline{\scriptsize\color{MutedGrey}(Crossing fish)} &
+    Combines distance \& direction cosine ($\lambda=0.35$): $C_{ij}(r_j)=(1-\lambda)\frac{d_{ij}}{d_{\max}}+\lambda c_{\mathrm{dir}}(i,j)$. \\
+    \textbf{\color{DeepNavy}OCR}\newline{\scriptsize Observation-Centric Recovery} &
+    Double-Counting\newline{\scriptsize\color{MutedGrey}(Turning behind coral)} &
+    Re-matches unmatched tracks from last observed centre $r_j=z_{j,a}$ using $d_{ij}^{\mathrm{OCR}}=\|z_i-z_{j,a}\|_2$. \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+
+  \vspace{2.0mm}
+  \begin{takeawaybox}
+    \textbf{OCR vs.\ ORU:} \textbf{OCR} = \emph{Re-find} the lost fish (using its last real position $z_{j,a}$) \ $\bullet$ \ \textbf{ORU} = \emph{Re-update} the Kalman filter (once $z_{j,b}$ is found again).
+  \end{takeawaybox}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 19: EVALUATION METRICS — FORMULAS & CORE DEFINITIONS
+% ==============================================================================
+% SLIDE 20: IOCFISH5K TRACKING RESULTS — BYTETRACK VS OC-SORT VS OA-SORT
+% ==============================================================================
+\slidecite{Zhang et al., ECCV 2022 \ $\bullet$ \ Cao et al., CVPR 2023 \ $\bullet$ \ Li et al., CVPR 2026}
+\begin{frame}{IOCfish5K Tracking: ByteTrack vs.\ OC-SORT vs.\ OA-SORT}
+  \leadline{\textbf{\color{HeaderBlue}IOCfish5K Coral Reef Benchmark} \ (300 Frames @ 30 FPS $\bullet$ Same Raw Detections $\bullet$ GT = 22 Fish)}
+
+  \begin{center}
+  \renewcommand{\arraystretch}{1.65}
+  \resizebox{0.96\textwidth}{!}{%
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \rowcolor{TableHeadBg}
+    \textbf{\color{HeaderBlue}Tracker (Same FIDTM Input)} & \textbf{\color{HeaderBlue}HOTA $\uparrow$} & \textbf{\color{HeaderBlue}IDF1 $\uparrow$} & \textbf{\color{HeaderBlue}ID Switches $\downarrow$} & \textbf{\color{HeaderBlue}Tracked Unique IDs $\downarrow$} \\
+    \midrule
+    ByteTrack {\scriptsize(Standard Baseline)} & 41.29\% & 20.02\% & 300 & {\color{AlertRed}179 {\scriptsize(overcount)}} \\
+    \rowcolor{RowGreenBg}
+    \textbf{OC-SORT} {\scriptsize(CVPR '23)} & \textbf{\color{OkGreen}52.97\%} & \textbf{\color{OkGreen}33.32\%} & \textbf{\color{OkGreen}207} & \textbf{\color{OkGreen}66 {\scriptsize(best)}} \\
+    OA-SORT {\scriptsize(CVPR '26)} & 52.10\% & 30.80\% & 223 & 91 \\
+    \bottomrule
+  \end{tabular}}
+  \end{center}
+
+  \vspace{3.0mm}
+  \begin{takeawaybox}
+    \textbf{Key Takeaway:} On identical point detections, \textbf{OC-SORT} and \textbf{OA-SORT} boost \textbf{HOTA by $+$11--12\%}, with \textbf{OC-SORT} cutting false coral-split IDs from \textbf{179 $\rightarrow$ 66}.
+  \end{takeawaybox}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 23: SHORTCOMINGS OF OC-SORT & OA-SORT
+% ==============================================================================
+\slidecite{Cao et al., CVPR 2023 \ $\bullet$ \ Li et al., CVPR 2026}
+\begin{frame}{Shortcomings of OC-SORT \& OA-SORT}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.318\textwidth}
+      \begin{metriccard}[AlertRed]{ocshort}{1. Linear Motion Assumption}
+        \texttt{ORU} connects Entry $\rightarrow$ Exit linearly and \texttt{OCM} assumes steady velocity --- failing on \textbf{sharp fish darts} or \textbf{ROV camera sway}.
+      \end{metriccard}
+    \end{column}
+    \hfill
+    \begin{column}{0.318\textwidth}
+      \begin{metriccard}[AmberOrange]{ocshort}{2. No Visual Re-ID}
+        Point-only tracking has no appearance features, so identical fish crossing in the \textbf{same direction} can still swap (\textbf{207 IDSW}).
+      \end{metriccard}
+    \end{column}
+    \hfill
+    \begin{column}{0.318\textwidth}
+      \begin{metriccard}[DeepNavy]{ocshort}{3. Parameter Sensitivity}
+        Wait window (\texttt{max\_age}), search radius (\texttt{d\_max}), and crowding scale ($\sigma_{\text{occ}}$) depend on FPS and must be tuned per camera.
+      \end{metriccard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 24: CROSS-DOMAIN DEEPFISH ZERO-SHOT (20 HABITATS)
+% ==============================================================================
+\slidecite{Saleh et al., Sci.\ Rep.\ 2020}
+\begin{frame}{Cross-Domain Generalization: Zero-Shot on 20 DeepFish Habitats}
+  \begin{columns}[c, onlytextwidth]
+    \begin{column}{0.44\textwidth}
+      \centering
+      \includegraphics[width=0.92\linewidth, height=0.31\textheight, keepaspectratio]{deepfish.jpg}\\[4pt]
+      \begin{infocard}[OkGreen]{10.73$\times$ Overcount Reduction}
+        Compresses 7,424 naive frame detections to \textbf{692 unique fish} vs.\ \textbf{669 GT} (\textbf{3.44\%} error, \textbf{71.28\%} mean F1) with zero retraining.
+      \end{infocard}
+    \end{column}
+    \hfill
+    \begin{column}{0.52\textwidth}
+      \renewcommand{\arraystretch}{1.32}
+      \resizebox{\linewidth}{!}{%
+      \begin{tabular}{@{}lcccc@{}}
+        \toprule
+        \rowcolor{TableHeadBg}
+        \textbf{\color{HeaderBlue}Australian Habitat} & \textbf{\color{HeaderBlue}GT} & \textbf{\color{HeaderBlue}Tracked} & \textbf{\color{HeaderBlue}Error $\downarrow$} & \textbf{\color{HeaderBlue}Mean F1} \\
+        \midrule
+        Clear Tropical Reef & 228 & 232 & 1.75\% & 76.37\% \\
+        \rowcolor{TableAltBg}
+        Deep Pelagic (40m) & 221 & 225 & 1.81\% & 72.25\% \\
+        Seagrass Meadow & 122 & 130 & 6.56\% & 70.46\% \\
+        \rowcolor{TableAltBg}
+        Turbid Estuary & 98 & 105 & 7.14\% & 66.04\% \\
+        \midrule
+        \rowcolor{RowGreenBg}
+        \textbf{20-Habitat Aggregate} & \textbf{669} & \textbf{692} & \textbf{3.44\%} & \textbf{71.28\%} \\
+        \bottomrule
+      \end{tabular}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 22: DATASETS & BENCHMARKS SUMMARY
+% ==============================================================================
+\slidecite{Wang et al., COMPAG 2025 \ $\bullet$ \ Sun et al., CVPR 2023 \ $\bullet$ \ Saleh et al., Sci.\ Rep.\ 2020 \ $\bullet$ \ Yang et al., ICASSP 2024}
+\begin{frame}{Datasets \& Benchmarks Used Across Our Pipeline}
+  \begin{center}
+  \renewcommand{\arraystretch}{1.48}
+  \resizebox{0.98\textwidth}{!}{%
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \rowcolor{TableHeadBg}
+    \textbf{\color{HeaderBlue}Dataset} & \textbf{\color{HeaderBlue}Evaluated Split / Scale} & \textbf{\color{HeaderBlue}What We Used It For} \\
+    \midrule
+    \textbf{NIOT Andaman ROV} & 12 coral-reef ROV clips (396 fish) & Phase 1 \& 3: Murky restoration \& ByteTrack census ($4,010 \rightarrow 463$ unique) \\
+    \rowcolor{TableAltBg}
+    \textbf{Combined Fish} & 1080p murky underwater frames & Phase 1: Red compensation + CIE $L^*a^*b^*$ CLAHE in hazy water \\
+    \textbf{Underwater24} {\scriptsize(FCNet)} & 336 held-out test frames (14,613 fish) & Phase 1 \& 2: Clear-water CLAHE check; Gaussian vs.\ FIDTM ($4.20 \rightarrow 3.90$ MAE) \\
+    \rowcolor{TableAltBg}
+    \textbf{IOCfish5K} {\scriptsize(CVPR '23)} & 2,000 test images + 300f reef clip & Phase 2--4: Static counting \& ByteTrack / OC-SORT / OA-SORT tracking \\
+    \textbf{DeepFish} {\scriptsize(Sci.\ Rep.\ '20)} & 20 Australian marine habitats & Zero-shot generalization across unseen habitats (3.44\% count error) \\
+    \rowcolor{TableAltBg}
+    \textbf{YoutubeFish-35} {\scriptsize(ICASSP '24)} & Unseen test video clips (\texttt{Seq 022}) & Live tracking video demonstration (entry, occlusion \& exit tracking) \\
+    \bottomrule
+  \end{tabular}}
+  \end{center}
+
+  \vspace{2.5mm}
+  \begin{takeawaybox}
+    \textbf{Inference Speed Trade-off:} CPU restoration adds \textbf{16.8\,ms} (720p) to \textbf{33.5\,ms} (1080p) per frame vs.\ \textbf{2.41\,ms} GPU model forward --- so we run quality checks on downsampled frames and skip enhancement on clear water.
+  \end{takeawaybox}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 23: CLEAN MINIMAL LIVE DEMO CUE SLIDE
+% ==============================================================================
+\slidecite{Yang et al., ICASSP 2024}
+\begin{frame}{Live Video Demonstration}
+  \begin{center}
+    {\fontsize{20pt}{25pt}\selectfont\bfseries\color{HeaderBlue} Live Tracking Demo}
+  \end{center}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 25: QUESTIONS & FEEDBACK
+% ==============================================================================
+\slidecite{}
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[DeepNavy] (current page.north west) rectangle (current page.south east);
+    \node[text width=12cm, align=center, text=white] at (current page.center) {
+      {\fontsize{24pt}{28pt}\selectfont\bfseries Thank You}\par\vspace{10pt}
+      {\fontsize{10.5pt}{14pt}\selectfont\color{FormulaBg}Harshini Inta \ $\bullet$ \ IIT Goa}\par\vspace{16pt}
+      {\fontsize{8.3pt}{11.5pt}\selectfont\color{CardBorder}
+        Guided By: \textbf{Dr.\ Clint P.\ George} \ $\bullet$ \ Special Thanks To: \textbf{Suyash Shirodkar}\\
+        School of Computer Science and Engineering, IIT Goa}
+    };
+  \end{tikzpicture}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,52 @@
+{
+  "dataset": "Underwater24 (336 Held-Out Test Frames)",
+  "num_test_frames": 336,
+  "total_gt_fish": 14613.0,
+  "avg_fish_per_frame": 43.49107142857143,
+  "gaussian": {
+    "mae": 4.197,
+    "rmse": 5.986,
+    "nae": 0.0965,
+    "latency_ms": 3.86,
+    "throughput_fps": 259.3,
+    "precision": "N/A (Unresolvable)",
+    "recall": "N/A (Unresolvable)",
+    "f1_score": "0.0% (Unresolvable)"
+  },
+  "fidtm": {
+    "mae": 3.899,
+    "rmse": 5.561,
+    "nae": 0.0896,
+    "latency_ms": 19.05,
+    "throughput_fps": 52.5,
+    "precision": 77.37,
+    "recall": 73.16,
+    "f1_score": 74.53
+  },
+  "density_stratification": {
+    "low": {
+      "count": 150,
+      "avg_gt": 15.386666666666667,
+      "gauss_mae": 3.3931053352355955,
+      "gauss_rmse": 4.832111629212733,
+      "fidtm_mae": 2.433333333333333,
+      "fidtm_rmse": 3.331666249791536
+    },
+    "medium": {
+      "count": 170,
+      "avg_gt": 61.03529411764706,
+      "gauss_mae": 4.309016093085794,
+      "gauss_rmse": 5.867307787429459,
+      "fidtm_mae": 4.788235294117647,
+      "fidtm_rmse": 6.2525289001378335
+    },
+    "high": {
+      "count": 16,
+      "avg_gt": 120.5625,
+      "gauss_mae": 10.5389404296875,
+      "gauss_rmse": 12.94938430049509,
+      "fidtm_mae": 8.1875,
+      "fidtm_rmse": 11.404494727957044
+    }
+  }
+}

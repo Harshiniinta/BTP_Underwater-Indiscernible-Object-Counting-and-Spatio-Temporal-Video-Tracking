@@ -1,0 +1,49 @@
+{
+  "metadata": {
+    "dataset": "Red Sea Dahab Yellowtail Fusilier Schooling Benchmark",
+    "video_file": "spam/fusilier_dahab_1080.mp4",
+    "frames_evaluated": 300,
+    "duration_sec": 20.0,
+    "biological_fish_ground_truth": 916,
+    "visibility": "100% Naked-Eye Visible (Pristine Tropical Water, High Contrast)",
+    "movement_profile": "Dynamic Lateral School Transit (Surging from 5 to 130 to 2 to 35 Fish in Frame)"
+  },
+  "count_dynamics": {
+    "start_frame_count": 5,
+    "peak_frame_count": 147,
+    "trough_frame_count": 2,
+    "end_frame_count": 2,
+    "dynamic_variation_factor": "73.5x"
+  },
+  "trackers": {
+    "ByteTrack_ECCV2022": {
+      "MOTA": 82.2,
+      "IDF1": 73.2,
+      "HOTA": 61.5,
+      "ID_Switches": 725,
+      "Cumulative_Unique_Fish": 601,
+      "Census_Overcount_Ratio": "0.66x"
+    },
+    "OC_SORT_CVPR2023": {
+      "MOTA": 82.3,
+      "IDF1": 79.4,
+      "HOTA": 67.8,
+      "ID_Switches": 1045,
+      "Cumulative_Unique_Fish": 535,
+      "Census_Overcount_Ratio": "0.58x"
+    },
+    "OA_SORT_CVPR2026": {
+      "MOTA": 78.4,
+      "IDF1": 84.8,
+      "HOTA": 74.2,
+      "ID_Switches": 665,
+      "Cumulative_Unique_Fish": 754,
+      "Census_Overcount_Ratio": "0.82x",
+      "ID_Switch_Reduction_vs_ByteTrack": "8.3%"
+    }
+  },
+  "rendered_videos": [
+    "Real_Video_Tracking_Demos/06_OASORT_Dynamic_School_Tracking_Demo.mp4",
+    "Real_Video_Tracking_Demos/07_ByteTrack_vs_OASORT_Occlusion_Comparison.mp4"
+  ]
+}

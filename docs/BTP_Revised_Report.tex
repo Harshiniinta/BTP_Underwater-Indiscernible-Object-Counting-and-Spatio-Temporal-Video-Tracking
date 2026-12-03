@@ -1,0 +1,377 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=13mm,top=14mm,bottom=11mm,headheight=13pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,graphicx,booktabs,tabularx,array,xcolor,caption,fancyhdr,titlesec}
+\usepackage{tcolorbox}
+\usepackage[colorlinks=true,allcolors=blue!45!black]{hyperref}
+\definecolor{navy}{HTML}{173D6B}
+\definecolor{sectionblue}{HTML}{2467AD}
+\definecolor{pale}{HTML}{F2F5F9}
+\definecolor{muted}{HTML}{435669}
+\hypersetup{pdftitle={Underwater Indiscernible Object Counting and Spatio-Temporal Video Tracking},pdfauthor={Harshini Inta}}
+\DeclareMathSizes{10}{10}{7}{6}
+\DeclareMathSizes{9}{10}{7}{6}
+\setlength{\columnsep}{5.5mm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt plus 0.5pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\dbltextfloatsep}{12pt plus 3pt}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{navy} Underwater Indiscernible Object Counting \& Spatio-Temporal Video Tracking}
+\fancyhead[R]{\footnotesize\color{navy} IIT Goa --- Final Project Report}
+\fancyfoot[C]{\small\color{navy}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{sectionblue}\leaders\hrule height 0.45pt\hfill}}
+\titleformat{\section}{\large\raggedright\bfseries\color{navy}}{\thesection.}{0.4em}{}[\vspace{-1pt}\titlerule]
+\titleformat{\subsection}{\normalsize\raggedright\bfseries\color{sectionblue}}{\thesubsection}{0.45em}{}
+\titlespacing*{\section}{0pt}{6pt}{3pt}
+\titlespacing*{\subsection}{0pt}{4pt}{2pt}
+\DeclareCaptionFont{navy}{\color{navy}}
+\captionsetup{font=small,labelfont={bf,navy},justification=raggedright,singlelinecheck=false,skip=4pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.07}
+\setlength{\intextsep}{6pt plus 1pt}
+\setlength{\textfloatsep}{7pt plus 1pt}
+\begin{document}
+\begin{center}
+\begin{minipage}[c]{0.12\textwidth}
+\centering\includegraphics[width=20mm]{figures/iit-goa.png}
+\end{minipage}%
+\begin{minipage}[c]{0.88\textwidth}
+\centering
+{\LARGE\bfseries\color{navy} Underwater Indiscernible Object Counting and Spatio-Temporal Video Tracking\par}
+\vspace{4pt}
+{\small\textbf{Harshini Inta} (Roll No. 2303114)
+\quad $\cdot$ \quad \textit{Supervisor:} \textbf{Dr. Clint Pazhayidam George}\\
+\textit{Mentor:} \textbf{Suyash Shirodkar}\par}\vspace{2pt}
+{\small Department of Computer Science and Engineering, Indian Institute of Technology Goa
+\quad $\cdot$ \quad November 2026\par}
+\end{minipage}
+\end{center}
+\vspace{-3pt}
+{\color{sectionblue}\hrule height 0.55pt}
+\vspace{8pt}
+\begin{tcolorbox}[colback=pale,colframe=sectionblue,boxrule=0.45pt,arc=2mm,left=7pt,right=7pt,top=5pt,bottom=5pt,before skip=0pt,after skip=7pt]
+\small \textcolor{navy}{\textbf{Abstract.}} Fish are easy to miss when they blend into coral or swim in tight schools. In video, a fish that disappears and returns can also be counted twice. We tested color and contrast correction, then adapted the Feature Compensation Network (FCNet) to predict fish centers. The model produces a map where a peak marks a likely fish center. We extract these points and link them across frames to estimate how many distinct fish appear in a clip.
+
+On 2,000 IOCfish5K test images, Focal Inverse Distance Transform Maps (FIDTM) lowered mean absolute error (MAE) from 11.75 to 4.60 in sparse scenes. Gaussian density regression gave lower overall error (25.58 versus 43.07), largely because FIDTM had difficulty separating nearby centers in packed schools. On 336 Underwater24 test frames, FIDTM lowered MAE from 4.20 to 3.90. On a reef clip with 22 annotated fish, switching from ByteTrack to Observation-Centric Simple Online and Realtime Tracking (OC-SORT) with the same point detections raised Higher Order Tracking Accuracy (HOTA) from 41.29\% to 52.97\% and reduced track identifiers (IDs) from 179 to 66. The remaining overcount shows how difficult it is to keep the same identity when fish disappear behind coral or cross paths.
+\end{tcolorbox}
+\vspace{3pt}
+\noindent\textcolor{navy}{\textbf{My contribution.}} This project develops an end-to-end workflow for counting and following fish in difficult underwater video. First, I implement a condition-aware restoration stage that decides when colour and contrast correction is useful. Second, I train and evaluate FCNet-based counting maps and convert their responses into fish-centre points using FIDTM peak extraction. Third, I design a point-space tracking pipeline that connects those centres across frames and compare ByteTrack, OC-SORT, and OA-SORT under the same detections. I also implement practical recovery steps for missed observations, align annotations with video frames, and evaluate the system on IOCfish5K, Underwater24, NIOT, and supporting datasets. My contribution is therefore the integration, adaptation, and systematic comparison of these components for underwater fish-centre tracking rather than bounding-box tracking; the cited models themselves are prior work.
+\thispagestyle{empty}
+\fontsize{9}{10.25}\selectfont
+\setlength{\abovedisplayskip}{4pt plus 1pt}
+\setlength{\belowdisplayskip}{4pt plus 1pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{3pt}
+\section{Project overview and datasets}
+Fish can blend into coral, disappear behind it, or overlap in schools. The practical problem is therefore twofold: estimate how many fish are present in one frame, and decide whether detections in successive frames belong to the same fish. A bounding box is often unstable in murky water, so this project focuses on a centre point for each fish. A point is easier to compare across frames, but it does not directly describe the fish outline and can be ambiguous when two fish are very close.
+
+We tested restoration, trained FCNet to locate fish centres, and compared trackers using those detections. The report separates methods borrowed from prior work from our integration and point-space adaptations; citations are given when each external method is introduced.
+
+IOCfish5K contains 5,637 underwater images and 659,024 object centres, mainly fish, from sparse scenes to dense schools \cite{sun}. We use its point annotations to train and test image-level counting, and its 300-frame reef clip to evaluate whether the same fish can retain one identity through time. The dense scenes are important because nearby centres may merge on a coarse output map.
+
+We used 3,137 training, 500 validation, and 2,000 test images. Underwater24 provides 336 held-out frames with 14,613 fish for a separate clear-water counting check. Combined Fish supplies murky 1080p frames for restoration decisions, while NIOT Andaman footage tests the difficult case in which most frames are empty. DeepFish, YouTubeFish-35, and FishTrack23 are used only for transfer, demonstrations, or annotation-alignment checks; they are not mixed into the IOCfish5K training split.
+
+\section{Optical restoration and sparse reef scenes}
+\subsection{Restoration depends on water conditions}
+We correct the red channel to compensate for red light lost underwater. We then use contrast-limited adaptive histogram equalization (CLAHE), a local contrast method introduced by Pizer et al. \cite{clahe}, to improve contrast in the lightness channel $L^*$ of the $L^*a^*b^*$ color space.
+\[
+\Delta_R=\alpha(\overline I_G-\overline I_R)(1-I_R)I_G,
+\qquad I_R^{\rm comp}=I_R+\Delta_R.
+\]
+At each pixel, $I_R$ and $I_G$ are the red and green values on a 0--1 scale. Bars denote image-wide averages. The correction $\Delta_R$ is applied when the average green value exceeds the average red value. The weight $\alpha$ controls its strength, and the corrected red value is clipped to the 0--1 range.
+\par\smallskip\noindent\begin{minipage}{\linewidth}\captionof{table}{Restoration experiment. Mean absolute error (MAE) and root mean square error (RMSE) are measured in fish per frame.}
+\begingroup\small\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}llrrr@{}}
+\toprule
+Dataset (true mean) & Input & Predicted & MAE & RMSE\\
+\midrule
+Underwater24 (43.54) & Original & 44.04 & 3.81 & 5.58\\
+ & Enhanced & 42.26 & 4.70 & 6.60\\
+Combined Fish (7.25) & Original & 0.06 & 7.23 & 16.39\\
+ & Enhanced & 0.47 & 7.11 & 16.33\\
+\bottomrule
+\end{tabular}\endgroup\end{minipage}\par\smallskip
+
+Enhancement amplified grain on clear Underwater24 frames and helped slightly on murky Combined Fish frames. The code uses color balance and brightness variation to decide whether to skip enhancement or blend the result. Moreover, profiling \texttt{restore\_underwater\_image} over 30 frames on CPU shows an inference-time speed trade-off: `Always-On' restoration takes 16.80\,ms/frame at 720p (33.53\,ms/frame at 1080p), and full-frame `UIQM-Gated' checking takes 19.76\,ms/frame at 720p (49.80\,ms/frame at 1080p)---7--20$\times$ slower than the 2.41\,ms (414.5\,FPS) A100 GPU forward pass of FCNet-FIDTM. Consequently, enhancement should be downsampled or skipped on clear frames rather than run unconditionally before inference.
+
+\subsection{Recovering from zero predictions on NIOT}
+FCNet uses the Counting Information Enhancement Module (CIEM) to emphasize features useful for counting and the Feature Supplement Module (FSM) to combine features across scales \cite{fcnet} (Figure~\ref{fig:fcnet}). On the sparse NIOT footage, about 69\% of frames contained no fish, and background occupied nearly every pixel. The baseline learned to predict zero. We used a leaky rectified linear unit (LeakyReLU, slope 0.01), weighted fish and background pixels by 50 and 0.02, cropped around fish, and sampled fish-containing and empty frames equally. Across 357 test frames, the mean prediction rose from 0.00 to 2.72, close to the reference mean of 2.69. RMSE fell from 8.68 to 6.77.
+
+
+As a separate check, we recalculated errors from a saved NIOT prediction export covering 357 frames and 962 annotated fish. It gives 3.23 MAE and 6.66 RMSE. These values describe the prediction export. The restoration experiment above uses separate saved results.
+
+We used $\alpha=0.5$--$1$, an $8\times8$ tile grid, and a contrast clip limit of 2.0.
+
+\section{Fish counting and localization}
+\subsection{Gaussian mass and fish-center peaks}
+FCNet-Gaussian learns a density map whose sum estimates the fish count. This density-map formulation follows the point-supervision counting formulation used in the IOCfish5K work \cite{sun}. Two equally weighted Gaussian kernels with common width $\sigma$ form a single mode when their centers are separated by $d\leq 2\sigma$. The summed density still retains their combined mass, but the merged peak provides an ambiguous location for tracking.
+
+For points $p_i$ and normalized isotropic Gaussian kernels, the density and its total mass over the image plane are
+\[
+G(x)=\sum_i\frac{e^{-\|x-p_i\|_2^2/(2\sigma^2)}}{2\pi\sigma^2},
+\qquad \int G(x)\,dx=N.
+\]
+Here $G(x)$ is the density at image location $x$, $p_i$ is the annotated center of fish $i$, and $\|x-p_i\|_2$ is their straight-line distance. Summing the normalized bumps gives a total of $N$, the number of annotated fish.
+
+FCNet-FIDTM instead models the distance to the nearest annotated center \cite{fidtm}. With $D(x)=\min_i\lVert x-p_i\rVert_2$, the target is
+\[
+T(x)=\frac{1}{D(x)^{0.02D(x)+0.75}+1}.
+\]
+Here $D(x)$ is the shortest distance from $x$ to an annotated center. The target value $T(x)$ is 1 at a fish center and falls as this distance grows. The constants 0.02 and 0.75 control how quickly the response falls. The IOCfish5K preparation code builds the target on a 160-by-90 grid and scales grid distances by 2.5 before applying the formula. At inference, the Local-Maxima Detection Strategy (LMDS) uses $3\times3$ max pooling to find peaks. Elliptical suppression filters secondary peaks from the same fish, such as responses on fins or tails.
+
+Training gives extra weight to errors near annotated centers and penalizes false peaks in the background.
+
+We keep a candidate peak when it is the highest value in its neighborhood and clears the confidence threshold. The surviving peaks are used for per-frame counting and exported as point detections for association. For $m$ images, $e_i=\widehat N_i-N_i$ is the predicted count minus the reference count for image $i$. We summarize these errors in two ways.
+\[
+\mathrm{MAE}=\frac{1}{m}\sum_i|e_i|,\qquad
+\mathrm{RMSE}=\sqrt{\frac{1}{m}\sum_i e_i^2}.
+\]
+We trained the Underwater24 model for 100 epochs and the IOCfish5K model for 200.
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}\captionof{table}{Counting on the official IOCfish5K test split (2,000 images). Lower error is better.}
+\begingroup\small\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lrr@{}}
+\toprule
+Metric & FCNet-Gaussian & FCNet-FIDTM\\
+\midrule
+Overall MAE & \textbf{25.58} & 43.07\\
+Overall RMSE & \textbf{56.42} & 117.39\\
+Low MAE ($<30$, 734 images) & 11.75 & \textbf{4.60}\\
+Medium MAE (30--100, 563) & \textbf{13.15} & 13.27\\
+High MAE ($>100$, 703) & \textbf{49.97} & 107.09\\
+\bottomrule
+\end{tabular}\endgroup\end{minipage}\par\smallskip
+
+The dense group drives FIDTM's overall MAE of 43.07. Its 703 images make up 35\% of the test set but account for about 87\% of the total absolute error. The group averages 280 fish per image and has an MAE of 107.09. FIDTM counts one fish per accepted peak. In a packed school, nearby fish can share a cell on the coarse output map, peak suppression can remove a nearby response, and weak peaks can fall below the confidence threshold. Gaussian counting sums the density over the image and can estimate the total even when individual responses overlap. Figure~\ref{fig:iocdense} shows one undercount (196 peaks for 230 annotated fish). MAE measures the size of the error and does not indicate its direction across the full group.
+
+FIDTM is more accurate in sparse scenes (4.60 versus 11.75 MAE) and gives fish centers for tracking. Its mean IOCfish5K localization F1, precision, and recall are 55.86\%, 64.71\%, and 52.30\%, respectively. Precision is the share of detections matched to a fish, recall is the share of annotated fish found, and F1 combines both. On 336 Underwater24 frames, FIDTM reduced MAE from 4.20 to 3.90 and RMSE from 5.99 to 5.56. Its mean localization precision, recall, and F1 were 77.37\%, 73.16\%, and 74.53\%.
+
+\section{Tracking and counting fish in video}\label{sec:tracking}
+\subsection{ByteTrack method: from peaks to fish identities}
+ByteTrack is the baseline association method used after the density map has been converted into fish-centre points. For every frame, it performs four simple steps: (1) predict each existing track, (2) match high-confidence points first, (3) use the remaining low-confidence points to recover already existing tracks, and (4) create new tracks only from high-confidence points. This second matching pass is useful underwater because a faint point may still belong to a real fish. A track needs three matched detections to be counted in the reef benchmark.
+
+Our point-space adaptation of ByteTrack \cite{byte} predicts centre and velocity $(x,y,v_x,v_y)$ with a Kalman filter, the linear recursive estimator introduced by Kalman \cite{kalman}, and matches points by centre distance. If $\widehat z_j$ is the predicted centre of track $j$ and $z_i$ is a detected centre, the basic matching distance is
+\[
+d_{ij}=\lVert z_i-\widehat z_j\rVert_2.
+\]
+Here $z_i=(x_i,y_i)^\top$, $\widehat z_j=(\widehat x_j,\widehat y_j)^\top$, and $\lVert\cdot\rVert_2$ is the straight-line distance in pixels. A pair is considered only when $d_{ij}$ is below the matching gate ($d_{\max}=70$\,px by default, \texttt{max\_age} $=25$ frames). The first pass uses strong points ($\ge 0.22$); the second pass uses weaker points ($0.08$--$0.22$) only for tracks that were not matched in the first pass. Thus ByteTrack does not treat every weak response as a new fish, which helps reduce duplicate IDs.
+
+The state $s_t=(x,y,v_x,v_y)^\top$ contains position and velocity. $P$ measures uncertainty. The notation $t|t-1$ predicts frame $t$ from earlier frames.
+\[
+s_{t|t-1}=Fs_{t-1|t-1},\qquad
+P_{t|t-1}=FP_{t-1|t-1}F^\top+Q.
+\]
+The matrix $F$ advances the fish center using its estimated velocity, and $Q$ allows for motion the model cannot predict. When the detector finds the fish at $z_t=(x_t,y_t)^\top$, the tracker corrects its state and uncertainty:
+\[
+\begin{aligned}
+s_{t|t}&=s_{t|t-1}+K_t\bigl(z_t-Hs_{t|t-1}\bigr),\\
+P_{t|t}&=(I-K_tH)P_{t|t-1}.
+\end{aligned}
+\]
+$H$ selects position, $K_t$ weights the correction, and $I$ is the identity matrix. During occlusion, the filter continues to predict without a new measurement. Measuring $\sigma_x=\sqrt{P_{0,0}}$ across $Q_{\rm scale}\in\{0.25,1.0,4.0\}$ shows positional uncertainty growing quadratically from 16.12--16.13\,px (Frame 1) to 79.13--79.20\,px (Frame 5), 158.17--158.51\,px (Frame 10), 237.25--238.05\,px (Frame 15), and 395.45--397.78\,px (Frame 25) regardless of $Q_{\rm scale}$. Because tuning $Q$ alone cannot prevent this drift, we also evaluated hyperparameter tuning on ByteTrack (\texttt{max\_age}, $d_{\max}$, $Q$) and 5-seed detection jitter on a 240-frame IOCfish5K clip (Table~\ref{tab:bt_tuning}): shortening \texttt{max\_age} from 25 to 15 and tightening $d_{\max}$ from 70 to 50\,px ($Q_{\rm scale}=2.0$) improved ByteTrack from 39.48\% to \textbf{45.69\%} HOTA ($+$6.21\%) and 30.53\% to \textbf{40.03\%} IDF1 ($+$9.50\%), outperforming deterministic Euclidean nearest-neighbor matching (31.48\% HOTA, 586 IDs) as well as un-tuned OC-SORT (31.12\%, $31.70\pm0.97\%$ 5-seed) and OA-SORT (33.88\%, $32.27\pm1.15\%$ 5-seed) on that same 240-frame run.
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}\captionof{table}{Detector comparison with ByteTrack (300-frame clip, 22 reference fish). IDF1 is the identity F1 score and IDSW counts identity switches.}
+\begingroup\small\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Front end & HOTA & IDF1 & IDSW & IDs\\
+\midrule
+FCNet-Gaussian & 26.55\% & 28.50\% & 361 & 59\\
+FCNet-FIDTM & \textbf{47.76\%} & \textbf{45.44\%} & \textbf{241} & \textbf{33}\\
+\bottomrule
+\end{tabular}\endgroup\end{minipage}\par\smallskip
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}\captionof{table}{Baseline, ByteTrack hyperparameter tuning, and 5-seed jitter stability on the 240-frame IOCfish5K clip.}\label{tab:bt_tuning}
+\begingroup\scriptsize\setlength{\tabcolsep}{2.5pt}\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Tracker / Configuration & HOTA & 5-Seed HOTA & IDF1 & IDSW & IDs\\
+\midrule
+Euclidean NN & 31.48\% & Deterministic (no KF) & 21.39\% & 572 & 586\\
+ByteTrack Default (25, 70, 1.0) & 39.48\% & 35.29$\pm$1.37\% & 30.53\% & 574 & 72\\
+\textbf{ByteTrack Tuned (15, 50, 2.0)} & \textbf{45.69\%} & \textbf{43.30$\pm$1.80\%} & \textbf{40.03\%} & \textbf{479} & \textbf{64}\\
+\bottomrule
+\end{tabular}\endgroup\end{minipage}\par\smallskip
+
+With ByteTrack, FIDTM raised Multiple Object Tracking Accuracy (MOTA) from 0.00\% to 68.65\% and reduced fragments from 124 to 71. The reef clip contains 4,246 annotated points, scored with a 48-pixel matching radius.
+
+\subsection{OC-SORT and OA-SORT: occlusion handling}
+We compared point-space Observation-Centric SORT (OC-SORT) \cite{oc} and Occlusion-Aware SORT (OA-SORT) \cite{oa} on the same detections.
+
+\subsubsection*{How the three OC-SORT modules work}
+Our tracker uses fish centers $z_i=(x_i,y_i)^\top$. For track $j$, let $\hat z_j$ be its predicted center, $v_j$ its current velocity, and $z_{j,a}$ its last measured center at frame $a$.
+
+\textbf{Observation-Centric Momentum (OCM).}
+When two fish cross, their distances to a predicted track can be similar. We also score how well the candidate displacement $\delta_{ij}=z_i-r_j$ agrees with the track velocity. The first pass uses $r_j=\hat z_j$. With $d_{ij}=\|\delta_{ij}\|_2$ and base search radius $d_{\max}$, our point-space cost is
+\[
+\begin{aligned}
+c_{\rm dir}(i,j)
+  &=\tfrac12\left(1-\frac{v_j^\top\delta_{ij}}
+  {\|v_j\|_2\,\|\delta_{ij}\|_2}\right),\\
+C_{ij}(r_j)
+  &=(1-\lambda)\frac{d_{ij}}{d_{\max}}
+    +\lambda c_{\rm dir}(i,j).
+\end{aligned}
+\]
+The cosine measures the angle between the two directions. Aligned motion has zero direction cost, and opposite motion costs one. We omit the direction term for very slow tracks or negligible displacement. The default direction weight is $\lambda=0.35$.
+
+In plain terms, the first part of $C_{ij}$ asks ``how far is the detected fish from the predicted position?'' and the second part asks ``is it moving in the same direction as the track?'' The assignment step chooses the set of detection--track pairs with the smallest total cost (using the Hungarian algorithm \cite{kuhn}), subject to the distance gate. Thus, $d_{\max}$ is the largest allowed search distance, $\lambda$ controls how much motion direction matters, and a smaller $C_{ij}$ means a more plausible match.
+
+\textbf{Observation-Centric Recovery (OCR).}
+If the first pass leaves a high-confidence detection and a track unmatched, we try again from the last measured center:
+\[
+r_j=z_{j,a},\qquad d_{ij}^{\rm OCR}=\|z_i-z_{j,a}\|_2.
+\]
+We repeat assignment on the remaining detections using this position. A match keeps its existing ID.
+
+\textbf{Observation-Centric Re-Update (ORU).}
+When the fish is seen again at frame $b$, $z_{j,b}$ is its new measured center. The average velocity $\bar v$ is the displacement divided by the number of frames. The estimated center $\widetilde z_t$ advances along that line to any missing frame $t$.
+\[
+\bar v=\frac{z_{j,b}-z_{j,a}}{b-a},\qquad
+\widetilde z_t=z_{j,a}+(t-a)\bar v,\quad a<t<b.
+\]
+Published OC-SORT replays these points through its filter \cite{oc}. In our adaptation, we set the position to the new detection, update velocity to $\bar v$, and fill the gap with $\widetilde z_t$.
+
+\textbf{OA-SORT in crowded schools.} When several fish overlap, a detected center can shift away from its previous path. In our point implementation, the Occlusion-Aware Module (OAM) assigns a Gaussian proximity weight $w_{ik}$ to each neighbor $k$. The severity $o_i$ is the largest weight. A nearby center contributes a higher weight:
+\[
+w_{ik}=\exp\!\left(-\frac{\|z_i-z_k\|_2^2}{2\sigma_{\rm occ}^2}\right),
+\qquad o_i=\max_{k\ne i}w_{ik}.
+\]
+$\sigma_{\rm occ}$ sets the neighborhood scale: a small value makes the tracker sensitive to very close fish, while a larger value treats a wider neighborhood as overlapping. The Occlusion-Aware Offset (OAO) then shifts the matching position when this overlap is strong. Bias-Aware Momentum (BAM) uses recent prediction errors to adjust the velocity when the fish becomes visible again. The Gaussian weight and $o_i$ above describe our point-based OA-SORT adaptation; they are not an additional detector output. In both trackers, $z_i$ and $z_j$ are two observed fish centres, $\|z_i-z_j\|_2$ is their straight-line (Euclidean) distance, and $\exp(\cdot)$ converts that distance into a value between zero and one. A value close to one means strong overlap; a value close to zero means the fish are far apart.
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}\captionof{table}{Tracker comparison with the FIDTM detector frozen. Reference count: 22 fish.}
+\begingroup\small\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Tracker & HOTA & AssA & IDF1 & IDSW & IDs\\
+\midrule
+ByteTrack & 41.29\% & 49.28\% & 20.02\% & 300 & 179\\
+OC-SORT & \textbf{52.97\%} & \textbf{68.54\%} & \textbf{33.32\%} & \textbf{207} & \textbf{66}\\
+OA-SORT & 52.10\% & 65.63\% & 30.80\% & 223 & 91\\
+\bottomrule
+\end{tabular}\endgroup\end{minipage}\par\smallskip
+
+HOTA reflects both detection and association \cite{hota}. Association Accuracy (AssA) measures how well matched detections stay linked to the same fish over time. In the saved tracker comparison, OC-SORT improved HOTA by 11.68 percentage points and cut ID switches by 31\% relative to ByteTrack. Track fragments fell from 372 to 324. Relative to the 22 annotated fish, ByteTrack overcounted by 713.6\%, OC-SORT by 200.0\%, and OA-SORT by 313.6\%. The logs recorded 517 ORU updates and 50 OCR recoveries for OC-SORT, and 239 BAM recoveries for OA-SORT.
+
+{\small\color{muted}\textbf{Comparison scope.} The detector comparison changes the count-map model. The tracker comparison changes the association method. The saved runs have different ByteTrack baselines, so each comparison uses its own baseline.\par}
+
+\subsection{Tracking and census metrics}
+HOTA combines Detection Accuracy (DetA) and Association Accuracy (AssA) at a matching threshold $\tau$:
+\[
+\mathrm{HOTA}_\tau=\sqrt{\mathrm{DetA}_\tau\cdot\mathrm{AssA}_\tau},\qquad
+\mathrm{DetA}_\tau=\frac{|\mathrm{TP}|}{|\mathrm{TP}|+|\mathrm{FP}|+|\mathrm{FN}|},\qquad
+\mathrm{AssA}_\tau=\frac{1}{|\mathrm{TP}|}\sum_{c\in\mathrm{TP}}\frac{|\mathrm{TPA}(c)|}{|\mathrm{TPA}(c)|+|\mathrm{FPA}(c)|+|\mathrm{FNA}(c)|},
+\]
+where $\mathrm{TPA}(c)$, $\mathrm{FPA}(c)$, and $\mathrm{FNA}(c)$ count true-positive, false-positive, and false-negative trajectory associations for each matched detection $c$. Identity F1 scores identity consistency. MOTA counts missed detections, false detections, and identity switches relative to the number of annotated detections. Census error is the absolute difference between tracked IDs and reference fish, divided by the reference count.
+
+\subsection{Additional reef tracker comparisons}
+These results are supplementary video checks rather than additional training data. Sample 5373 is a separate 240-frame IOCfish5K reef sequence and is used to compare the number of distinct identities produced by each tracker. The Clear Reef and Red Sea Dahab clips are held-out reef videos used to test transfer across visibility and scene conditions; they are evaluated with the detector frozen and are not merged with the IOCfish5K training split. On sample 5373, ByteTrack produced 62 IDs, OC-SORT 21, and OA-SORT 27. On Clear Reef, OA-SORT returned all 46 reference fish and reached 89.4\% HOTA. On Red Sea Dahab it reached 74.2\% HOTA, with 0.82 times the reference count.
+
+\section{Transfer and limitations}
+\subsection{Video census outside IOCfish5K}
+Across 12 NIOT remotely operated vehicle (ROV) clips, summing frame detections gave 4,010 sightings. Tracking returned 463 IDs for 396 reference fish (16.92\% error). Without retraining, DeepFish tracking returned 692 IDs for 669 reference fish across 20 habitats (3.44\% error, 71.28\% mean localization F1) \cite{deep}.
+
+On FishTrack23 DropCam-38, point recall was 81.15\%, compared with 17.93\% for Faster Region-based Convolutional Neural Network (Faster R-CNN) boxes \cite{frcnn}. On close-up LakeCam footage, boxes gave fewer identity switches (34 versus 240).
+
+\subsection{Annotation alignment and fine-tuning}
+In FishTrack23, the annotation files and the video used different frame rates. We aligned them using
+\[
+i_{\rm MP4}=\operatorname{round}\!\left(
+i_{\rm CSV}\frac{f_{\rm MP4}}{f_{\rm CSV}}\right).
+\]
+$i$ is the frame index and $f$ the frame rate, for the annotation file (CSV, comma-separated values) or video (MP4). Aligning frames raised FishTrack23 localization F1 from 12.35\% to 33.05\%. Fine-tuning on 1,722 aligned frames raised validation F1 to 55.01\%. On YouTubeFish-35 sequence 022, fine-tuning reduced MAE from 4.26 to 2.93.
+
+
+
+\subsection{Limitations and next steps}
+\textit{Packed schools.} On IOCfish5K images with more than 100 fish (703 test images, averaging 280 fish), the $1/8\times$ output stride can merge fish that are less than 8 pixels apart. Consequently, FIDTM MAE rises to 107.09, compared with 49.97 for the Gaussian map. A high-resolution localisation head paired with a global density head could preserve exact centroids in sparse scenes while retaining reliable totals in dense schools.
+
+\textit{Shortcomings of OC-SORT and OA-SORT.} Both trackers rely on a linear-velocity assumption: ORU linearly interpolates entry to exit and OCM assumes steady direction, so both still struggle during sharp fish darts or ROV camera sway. Moreover, point-only tracking has no visual appearance (Re-ID) features, so identical fish crossing in the same direction can still swap (207 IDSW for OC-SORT), and parameters such as \texttt{max\_age}, $d_{\max}$, and $\sigma_{\rm occ}$ remain sensitive to frame rate and camera scale. Multi-frame features trained end-to-end, together with camera-motion compensation, should make association more stable during these events.
+
+\textit{Poor visibility and compute.} RGB imagery can fail in near-zero-visibility silt, while stronger restoration and tracking models increase computation. A future system should combine lightweight inference with an auxiliary sensing modality, such as sonar, when the camera provides insufficient evidence.
+
+
+
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Datasets and their roles in the project.}
+\begingroup\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.63\linewidth}@{}}
+\toprule
+Dataset & Evaluation scale and purpose\\
+\midrule
+NIOT Andaman & 357 reef test frames for all-zero predictions; separate murky clips are used for restoration and census. These are restricted project/NIOT data and are not uploaded to the code repository.\\
+Combined Fish & Murky 1080p frames used only to test red-channel compensation and contrast correction.\\
+Underwater24 & 336 held-out frames containing 14,613 annotated fish, used for a separate clear-water counting and enhancement check; the benchmark is associated with the FCNet study \cite{fcnet}.\\
+IOCfish5K & 5,637 images with point annotations; we use 3,137/500/2,000 train/validation/test images and a separate 300-frame reef clip for counting and tracker comparison \cite{sun}.\\
+DeepFish & A public cross-habitat dataset from 20 Australian marine environments, used to test zero-shot transfer without retraining \cite{deep}.\\
+YouTubeFish-35 & Held-out sequence 022 from the FishTrack23/underwater tracking collection, used for entry, occlusion, exit, and point-versus-box demonstration videos \cite{fishtrack23}.\\
+FishTrack23 & External underwater multi-object tracking dataset; its annotated clips are used here to check frame-rate alignment and compare point tracking with Faster R-CNN boxes \cite{fishtrack23}.\\
+Additional reef clips & IOCfish5K sample 5373, Clear Reef, and Red Sea Dahab are held-out tracker checks; they are not extra training sets.\\
+\bottomrule
+\end{tabular}
+\endgroup
+\end{minipage}\par\smallskip
+
+\subsection{Code and outputs}
+The public implementation is available at \href{https://github.com/IntaHarshini/BTP_Underwater-IIndiscernible-Object-Counting-and-Spatio-Temporal-Video-Tracking}{the project GitHub repository}. The repository contains the scripts used to reproduce processing and evaluation, but it does not include restricted NIOT imagery or annotations. In the project tree, \path{src/data_prep} builds training maps; \path{src/core} contains restoration, FCNet, and peak extraction; \path{stage4_tracker.py} and \path{cvpr_trackers.py} link points across frames; and \path{eval_and_compare_iocfish5k.py} scores the test split. Saved metrics and rendered figures are in \path{results}; raw videos and private data are excluded.
+
+\section{Video demonstrations}
+The tracking demonstrations in Figure~\ref{fig:trackingdemos} show fish centres, trails, and faint-peak recoveries. The left panel is the IOCfish5K ByteTrack overlay; the right panel compares point and box-style associations on YouTubeFish-35 sequence 022. On that sequence, each point tracker returned 27 IDs. The box ablation returned 37 IDs and five tracks shorter than 10 frames, versus one short track with point-space OA-SORT.
+
+\section{Conclusion}
+FIDTM improved sparse-scene counting and provided points for tracking. Gaussian density handled dense schools better. OC-SORT kept identities more consistently, though all trackers overcounted.
+
+\par\bigskip
+\section*{Supplementary figures and references}
+The following figures and references are provided outside the six-page report body, as permitted for the submission format.
+
+\begin{center}
+\centering
+\includegraphics[width=0.40\linewidth]{figures/restoration-clear.png}
+\hspace{3mm}
+\includegraphics[width=0.40\linewidth]{figures/restoration-murky.png}\\[5pt]
+\includegraphics[width=0.78\linewidth]{figures/fcnet-architecture.png}
+\captionof{figure}{Clear-water and murky-water restoration examples (left), and the FCNet architecture (right) \cite{fcnet}.}
+\label{fig:fcnet}
+\end{center}
+
+\begin{center}
+\centering
+\includegraphics[width=0.80\linewidth]{figures/iocfish5k-dense-example.png}
+\captionof{figure}{A dense IOCfish5K test example from the post-midterm evaluation. From left, the input, 230 annotated centers, Gaussian density prediction (246.2 by integration), and FIDTM localization (196 detected peaks). This example shows the difference between recovering individual centers and estimating the total count in a crowded school.}
+\label{fig:iocdense}
+\end{center}
+
+\begin{center}
+\centering
+\includegraphics[height=50mm]{figures/bytetrack-school-demo.png}
+\hspace{7mm}
+\includegraphics[height=50mm]{figures/seq022-points-boxes.png}
+\captionof{figure}{IOCfish5K ByteTrack overlay (left) and YouTubeFish-35 point-versus-box ablation (right).}
+\label{fig:trackingdemos}
+\end{center}
+
+{\small\textbf{Acknowledgments.} I thank Dr. Clint Pazhayidam George for supervision, Suyash Shirodkar for his guidance, and NIOT for the Andaman reef footage.\par}
+
+\begingroup
+\fontsize{9}{9.6}\selectfont
+\setlength{\parskip}{0pt}
+\begin{thebibliography}{9}
+\setlength{\parsep}{0pt}
+\setlength{\itemsep}{0pt}
+\bibitem{sun} G. Sun et al., \href{https://openaccess.thecvf.com/content/CVPR2023/html/Sun_Indiscernible_Object_Counting_in_Underwater_Scenes_CVPR_2023_paper.html}{Indiscernible Object Counting in Underwater Scenes}, CVPR, 2023.
+\bibitem{fcnet} J. Wang, J. Lv, Z. Cheng, and Q. Huang, \href{https://www.sciencedirect.com/science/article/pii/S0168169925012785}{FCNet: Accurate Counting Model of Fish in Complex Underwater Environments}, \textit{Computers and Electronics in Agriculture}, 2026.
+\bibitem{fidtm} D. Liang et al., \href{https://arxiv.org/abs/2102.07925}{Focal Inverse Distance Transform Maps for Crowd Localization}, \textit{IEEE Transactions on Multimedia}, 2023.
+\bibitem{byte} Y. Zhang et al., \href{https://arxiv.org/abs/2110.06864}{ByteTrack: Multi-Object Tracking by Associating Every Detection Box}, European Conference on Computer Vision (ECCV), 2022.
+\bibitem{oc} J. Cao et al., \href{https://arxiv.org/abs/2203.14360}{Observation-Centric SORT: Rethinking SORT for Robust Multi-Object Tracking}, CVPR, 2023.
+\bibitem{oa} C. Li et al., \href{https://openaccess.thecvf.com/content/CVPR2026/html/Li_Occlusion-Aware_SORT_Observing_Occlusion_for_Robust_Multi-Object_Tracking_CVPR_2026_paper.html}{Occlusion-Aware SORT: Observing Occlusion for Robust Multi-Object Tracking}, CVPR, 2026.
+\bibitem{hota} J. Luiten et al., \href{https://arxiv.org/abs/2009.07736}{HOTA: A Higher Order Metric for Evaluating Multi-Object Tracking}, \textit{International Journal of Computer Vision}, 2021.
+\bibitem{deep} A. Saleh et al., \href{https://www.nature.com/articles/s41598-020-71639-x}{A Realistic Fish-Habitat Dataset to Evaluate Algorithms for Underwater Visual Analysis}, \textit{Scientific Reports}, 2020.
+\bibitem{clahe} S. M. Pizer et al., ``Adaptive histogram equalization and its variations,'' \textit{Computer Vision, Graphics, and Image Processing}, 1987.
+\bibitem{kalman} R. E. Kalman, ``A new approach to linear filtering and prediction problems,'' \textit{Journal of Basic Engineering}, 1960.
+\bibitem{kuhn} H. W. Kuhn, ``The Hungarian method for the assignment problem,'' \textit{Naval Research Logistics Quarterly}, 1955.
+\bibitem{frcnn} S. Ren, K. He, R. Girshick, and J. Sun, ``Faster R-CNN: Towards real-time object detection with region proposal networks,'' \textit{Advances in Neural Information Processing Systems}, 2015.
+\bibitem{fishtrack23} M. Dawkins et al., \href{https://openaccess.thecvf.com/content/WACV2024/papers/Dawkins_FishTrack23_An_Ensemble_Underwater_Dataset_for_Multi-Object_Tracking_WACV_2024_paper.pdf}{FishTrack23: An Ensemble Underwater Dataset for Multi-Object Tracking}, WACV, 2024.
+\end{thebibliography}
+\endgroup
+\end{document}
+

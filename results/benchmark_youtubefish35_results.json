@@ -1,0 +1,177 @@
+{
+  "detection_test_split": {
+    "022": {
+      "IOCfish5K_ZeroShot": {
+        "tau": 0.55,
+        "precision": 0.5595,
+        "recall": 0.8962,
+        "f1": 0.6889,
+        "mae": 4.26,
+        "rmse": 4.93
+      },
+      "YoutubeFish35_FineTuned": {
+        "tau": 0.18,
+        "precision": 0.6297,
+        "recall": 0.8623,
+        "f1": 0.7279,
+        "mae": 3.08,
+        "rmse": 3.82
+      },
+      "YoutubeFish35_FineTuned_Calibrated": {
+        "tau": 0.21,
+        "precision": 0.6328,
+        "recall": 0.8393,
+        "f1": 0.7216,
+        "mae": 2.93,
+        "rmse": 3.71
+      }
+    },
+    "014": {
+      "IOCfish5K_ZeroShot": {
+        "tau": 0.65,
+        "precision": 0.5849,
+        "recall": 0.5183,
+        "f1": 0.5496,
+        "mae": 4.78,
+        "rmse": 6.09
+      },
+      "YoutubeFish35_FineTuned": {
+        "tau": 0.18,
+        "precision": 0.8869,
+        "recall": 0.5111,
+        "f1": 0.6484,
+        "mae": 12.13,
+        "rmse": 12.87
+      }
+    },
+    "m006": {
+      "IOCfish5K_ZeroShot": {
+        "tau": 0.35,
+        "precision": 0.7033,
+        "recall": 0.6086,
+        "f1": 0.6526,
+        "mae": 7.51,
+        "rmse": 10.37
+      },
+      "YoutubeFish35_FineTuned": {
+        "tau": 0.18,
+        "precision": 0.8642,
+        "recall": 0.4771,
+        "f1": 0.6148,
+        "mae": 15.82,
+        "rmse": 20.7
+      }
+    }
+  },
+  "tracking_test_split": {
+    "022": {
+      "tau_high": 0.18,
+      "tau_low": 0.1,
+      "gt_min_max": [
+        4,
+        16
+      ],
+      "OC_SORT": {
+        "total_unique_ids": 27,
+        "track_entries": 49,
+        "track_exits": 38,
+        "mean_active": 10.89,
+        "min_active": 0,
+        "max_active": 16,
+        "short_fragments_lt10f": 1,
+        "mean_track_len_frames": 60.5,
+        "oos_recoveries": 113,
+        "oao_compensations": 0,
+        "active_count_mae_vs_gt": 4.77
+      },
+      "OA_SORT": {
+        "total_unique_ids": 27,
+        "track_entries": 48,
+        "track_exits": 38,
+        "mean_active": 11.17,
+        "min_active": 0,
+        "max_active": 16,
+        "short_fragments_lt10f": 1,
+        "mean_track_len_frames": 62.1,
+        "oos_recoveries": 98,
+        "oao_compensations": 108,
+        "active_count_mae_vs_gt": 5.0
+      }
+    },
+    "014": {
+      "tau_high": 0.18,
+      "tau_low": 0.1,
+      "gt_min_max": [
+        17,
+        51
+      ],
+      "OC_SORT": {
+        "total_unique_ids": 50,
+        "track_entries": 99,
+        "track_exits": 85,
+        "mean_active": 21.01,
+        "min_active": 0,
+        "max_active": 32,
+        "short_fragments_lt10f": 5,
+        "mean_track_len_frames": 63.0,
+        "oos_recoveries": 358,
+        "oao_compensations": 0,
+        "active_count_mae_vs_gt": 7.75
+      },
+      "OA_SORT": {
+        "total_unique_ids": 54,
+        "track_entries": 137,
+        "track_exits": 123,
+        "mean_active": 23.87,
+        "min_active": 0,
+        "max_active": 35,
+        "short_fragments_lt10f": 7,
+        "mean_track_len_frames": 66.3,
+        "oos_recoveries": 407,
+        "oao_compensations": 498,
+        "active_count_mae_vs_gt": 5.53
+      }
+    }
+  },
+  "tracking_seq022_final": {
+    "tau_high": 0.21,
+    "tau_low": 0.11,
+    "gt_min_max": [
+      4,
+      16
+    ],
+    "Point_OC_SORT": {
+      "total_unique_ids": 27,
+      "track_entries": 44,
+      "track_exits": 34,
+      "mean_active": 10.46,
+      "min_active": 0,
+      "max_active": 15,
+      "short_fragments_lt10f": 0,
+      "mean_track_len_frames": 58.1,
+      "oos_recoveries": 105,
+      "oao_compensations": 0,
+      "active_count_mae_vs_gt": 4.38
+    },
+    "Point_OA_SORT": {
+      "total_unique_ids": 27,
+      "track_entries": 46,
+      "track_exits": 36,
+      "mean_active": 10.85,
+      "min_active": 0,
+      "max_active": 15,
+      "short_fragments_lt10f": 1,
+      "mean_track_len_frames": 60.3,
+      "oos_recoveries": 93,
+      "oao_compensations": 106,
+      "active_count_mae_vs_gt": 4.71
+    },
+    "FIDTM_Derived_BBox_IoU": {
+      "total_unique_ids": 37,
+      "mean_active": 11.08,
+      "short_fragments_lt10f": 5,
+      "mean_track_len_frames": 44.9,
+      "active_count_mae_vs_gt": 4.93
+    }
+  }
+}
